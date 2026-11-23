@@ -1,3 +1,4 @@
+import {savedStatsValidQ} from "./statsValidQ";
 import {updateStatStreaks} from "./updateStatStreaks";
 import {getFromStorage} from "@skedwards88/shared-components/src/logic/safeStorage";
 
@@ -13,7 +14,7 @@ export type Stats = {
 };
 
 export function statsInit(): Stats {
-  const savedStats = getFromStorage<Stats>("lexletStats");
+  const savedStats = getFromStorage("lexletStats", savedStatsValidQ);
 
   if (savedStats) {
     // If stats are saved, use them

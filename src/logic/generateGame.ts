@@ -11,7 +11,7 @@ import {
   determinePatternPreference,
   type Pattern,
 } from "./determinePatternPreference";
-import type {LetterQu} from "@skedwards88/word_logic/dist/Types";
+import type {LetterQu} from "@skedwards88/word_logic";
 import type {Color} from "./gameInit";
 
 function getLetters(
@@ -28,14 +28,15 @@ function getLetters(
   // the qu position) randomly with A/E/I/O
   // This skews the letter distribution a bit but
   // gives the Qu a better chance of being used
+  const qNeighbors: LetterQu[] = ["A", "E", "I", "O"];
   const qIndex = chosenLetters.indexOf("Qu");
   if (qIndex > -1) {
     const replacementPosition =
       qIndex < (gridSize * gridSize) / 2
         ? qIndex + gridSize
         : qIndex - gridSize;
-    const replacementLetter = shuffleArray<LetterQu>(
-      ["A", "E", "I", "O"],
+    const replacementLetter = shuffleArray(
+      qNeighbors,
       pseudoRandomGenerator,
     )[0];
     chosenLetters[replacementPosition] = replacementLetter;

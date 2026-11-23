@@ -2,10 +2,13 @@ import {getPlayableBoard} from "./generateGame";
 import {getSeedFromDate} from "@skedwards88/shared-components/src/logic/getSeedFromDate";
 import {getRandomSeed} from "@skedwards88/shared-components/src/logic/getRandomSeed";
 import {getDifficultyLevelForDay} from "@skedwards88/shared-components/src/logic/getDifficultyLevelForDay";
-import type {LetterQu} from "@skedwards88/word_logic/dist/Types";
+import type {LetterQu} from "@skedwards88/word_logic";
 import {getFromStorage} from "@skedwards88/shared-components/src/logic/safeStorage";
+import {savedStateValidQ} from "./savedStateValidQ";
 
-export type Color = "red" | "yellow" | "blue";
+export const colors = ["red", "yellow", "blue"] as const;
+
+export type Color = (typeof colors)[number];
 
 export type GameState = {
   seed: string;
@@ -60,20 +63,14 @@ export function gameInit({
     ? "lexletDailySavedState"
     : "lexletGameSavedState";
 
-  const savedState = getFromStorage<GameState>(savedStateName);
+  const savedState = getFromStorage(savedStateName, savedStateValidQ);
 
   if (
     useSaved &&
-    savedState?.seed &&
+    savedState != null &&
     // If daily, use the saved state if the seed matches
     // otherwise, we don't care if the seed matches
-    (!isDaily || savedState.seed == seed) &&
-    savedState.letters &&
-    savedState.colors &&
-    savedState.clueIndexes &&
-    savedState.clueMatches &&
-    savedState.hints &&
-    savedState.playedIndexes
+    (!isDaily || savedState.seed == seed)
   ) {
     return {
       ...savedState,

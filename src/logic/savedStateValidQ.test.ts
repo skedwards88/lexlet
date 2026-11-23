@@ -1,0 +1,112 @@
+import type {GameState} from "./gameInit";
+import {gameInit} from "./gameInit";
+import {savedStateValidQ} from "./savedStateValidQ";
+
+describe("savedStateValidQ", () => {
+  const validGameState = gameInit({});
+
+  test("fresh game state is valid", () => {
+    expect(savedStateValidQ(validGameState)).toBe(true);
+  });
+
+  test("JSONified fresh game state is valid", () => {
+    const JSONifiedSavedState: unknown = JSON.parse(
+      JSON.stringify(validGameState),
+    );
+
+    expect(savedStateValidQ(JSONifiedSavedState)).toBe(true);
+  });
+
+  test.each([null, undefined, 1, "test", true, [], (): void => {}])(
+    "non-object input is invalid: %p",
+    (input) => {
+      expect(savedStateValidQ(input)).toBe(false);
+    },
+  );
+
+  test.each(Object.keys(validGameState) as (keyof GameState)[])(
+    "missing key is invalid: %s",
+    (key) => {
+      const clone = structuredClone(validGameState);
+
+      delete clone[key];
+      expect(savedStateValidQ(clone)).toBe(false);
+    },
+  );
+
+  test("extra key IS valid", () => {
+    expect(savedStateValidQ({...validGameState, extra: 1})).toBe(true);
+  });
+
+  test("empty object is invalid", () => {
+    expect(savedStateValidQ({})).toBe(false);
+  });
+
+  test.each<[string, unknown]>([
+    ["seed", undefined],
+    ["seed", null],
+    ["seed", 123],
+    ["isDaily", "true"],
+    ["isDaily", undefined],
+    ["isDaily", null],
+    ["difficultyLevel", "3"],
+    ["difficultyLevel", -3],
+    ["difficultyLevel", 3.3],
+    ["difficultyLevel", NaN],
+    ["difficultyLevel", Infinity],
+    ["difficultyLevel", null],
+    ["difficultyLevel", undefined],
+    ["lastInvalidWord", 5],
+    ["lastInvalidWord", undefined],
+    ["playedIndexes", "not an array"],
+    ["playedIndexes", [1, "2", 3]],
+    ["playedIndexes", [1, 2.2, 3]],
+    ["playedIndexes", [1, -2, 3]],
+    ["playedIndexes", [1, NaN]],
+    ["letters", "ABC"],
+    ["letters", ["ABC"]],
+    ["letters", ["A", "1"]],
+    ["letters", ["A", "a"]],
+    ["letters", ["A", "Q"]],
+    ["letters", ["A", 1]],
+    ["letters", []],
+    ["wordInProgress", "true"],
+    ["wordInProgress", undefined],
+    ["wordInProgress", null],
+    ["isResumedFromSave", "true"],
+    ["isResumedFromSave", undefined],
+    ["isResumedFromSave", null],
+    ["colors", "red"],
+    ["colors", ["red", "green"]],
+    ["colors", []],
+    ["clueMatches", true],
+    ["clueMatches", [true, "false"]],
+    ["clueMatches", []],
+    ["hints", [true, false]],
+    ["hints", [[true, "false"]]],
+    ["hints", [[]]],
+    ["hints", []],
+    ["newPaletteIndexes", "not an array"],
+    ["newPaletteIndexes", [1, "2", 3]],
+    ["newPaletteIndexes", [1, -2, 3]],
+    ["newPaletteIndexes", [1, 2.2, 3]],
+    ["newPaletteIndexes", [1, NaN]],
+    ["hints", [1, 2]],
+    ["hints", [[1, "2"]]],
+    ["hints", [[1, -2]]],
+    ["hints", [[1, 2.2]]],
+    ["hints", [[]]],
+    ["hints", []],
+  ])("wrong type is invalid: %s - %j", (key, value) => {
+    expect(savedStateValidQ({...validGameState, [key]: value})).toBe(false);
+  });
+
+  test.each<[string, unknown]>([
+    ["playedIndexes", [2, 4, 6]],
+    ["newPaletteIndexes", [2, 4, 6]],
+    ["lastInvalidWord", "test"],
+    ["isDaily", true],
+  ])("non-initial valid values are valid: %s - %j", (key, value) => {
+    expect(savedStateValidQ({...validGameState, [key]: value})).toBe(true);
+  });
+});

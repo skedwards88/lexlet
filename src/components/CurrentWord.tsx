@@ -1,4 +1,4 @@
-import {type LetterQu} from "@skedwards88/word_logic/dist/Types";
+import {type LetterQu} from "@skedwards88/word_logic";
 import type {Color} from "../logic/gameInit";
 
 export default function CurrentWord({

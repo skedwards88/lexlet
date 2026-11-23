@@ -21,17 +21,21 @@ import {
   getFromStorage,
   saveToStorage,
 } from "@skedwards88/shared-components/src/logic/safeStorage";
+import {isYYYYMMDDString} from "@skedwards88/shared-components/src/logic/validators";
 
-export type DisplayState =
-  | "announcement"
-  | "rules"
-  | "stats"
-  | "heart"
-  | "settings"
-  | "daily"
-  | "installOverview"
-  | "pwaInstall"
-  | "game";
+const displayStates = [
+  "announcement",
+  "rules",
+  "stats",
+  "heart",
+  "settings",
+  "daily",
+  "installOverview",
+  "pwaInstall",
+  "game",
+] as const;
+
+export type DisplayState = (typeof displayStates)[number];
 
 export default function App(): React.JSX.Element {
   const {userId, sessionId} = useMetadataContext();
@@ -45,7 +49,10 @@ export default function App(): React.JSX.Element {
   // ******
   // Determine when the player last visited the game
   // This is used to determine whether to show the rules or an announcement instead of the game
-  const lastVisitedYYYYMMDD = getFromStorage<string>("lexletLastVisited");
+  const lastVisitedYYYYMMDD = getFromStorage(
+    "lexletLastVisited",
+    isYYYYMMDDString,
+  );
   const hasVisitedEver = Boolean(lastVisitedYYYYMMDD);
   const hasVisitedSinceLastAnnouncement = hasVisitedSince(
     lastVisitedYYYYMMDD,
@@ -79,7 +86,11 @@ export default function App(): React.JSX.Element {
   }, []);
 
   // Determine what view to show the user
-  const savedDisplay = getFromStorage<DisplayState>("lexletDisplay");
+  const savedDisplay = getFromStorage(
+    "lexletDisplay",
+    (input): input is DisplayState =>
+      (displayStates as readonly unknown[]).includes(input),
+  );
   const [display, setDisplay] = React.useState(
     getInitialState(
       savedDisplay,
@@ -217,8 +228,10 @@ export default function App(): React.JSX.Element {
 
     case "heart":
       return (
-        <MoreGames<DisplayState>
-          setDisplay={setDisplay}
+        <MoreGames
+          closeAction={() => {
+            setDisplay("game");
+          }}
           games={["crossjig", "blobble", "wordfall", "gribbles", "logicGrid"]}
           repoName={"lexlet"}
           includeExtraInfo={true}
@@ -262,8 +275,13 @@ export default function App(): React.JSX.Element {
 
     case "installOverview":
       return (
-        <InstallOverview<DisplayState>
-          setDisplay={setDisplay}
+        <InstallOverview
+          closeAction={() => {
+            setDisplay("game");
+          }}
+          pwaInstallAction={() => {
+            setDisplay("pwaInstall");
+          }}
           googleAppLink={
             "https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
           }
@@ -277,8 +295,10 @@ export default function App(): React.JSX.Element {
 
     case "pwaInstall":
       return (
-        <PWAInstall<DisplayState>
-          setDisplay={setDisplay}
+        <PWAInstall
+          closeAction={() => {
+            setDisplay("game");
+          }}
           googleAppLink={
             "https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
           }

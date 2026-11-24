@@ -4,14 +4,18 @@ import MoreGames from "@skedwards88/shared-components/src/components/MoreGames";
 import Rules from "./Rules";
 import Stats from "./Stats";
 import WhatsNew from "./WhatsNew";
-import {gameInit} from "../logic/gameInit";
+import {
+  gameInit,
+  SAVED_DAILY_STATE_KEY,
+  SAVED_STATE_KEY,
+} from "../logic/gameInit";
 import {gameReducer} from "../logic/gameReducer";
 import InstallOverview from "@skedwards88/shared-components/src/components/InstallOverview";
 import PWAInstall from "@skedwards88/shared-components/src/components/PWAInstall";
 import {hasVisitedSince} from "@skedwards88/shared-components/src/logic/hasVisitedSince";
 import {getSeedFromDate} from "@skedwards88/shared-components/src/logic/getSeedFromDate";
 import {getInitialState} from "../logic/getInitialState";
-import {statsInit} from "../logic/statsInit";
+import {SAVED_STATS_KEY, statsInit} from "../logic/statsInit";
 import Settings from "./Settings";
 import {sendAnalyticsCF} from "@skedwards88/shared-components/src/logic/sendAnalyticsCF";
 import {useMetadataContext} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
@@ -122,11 +126,11 @@ export default function App(): React.JSX.Element {
   );
 
   React.useEffect(() => {
-    saveToStorage("lexletGameSavedState", gameState);
+    saveToStorage(SAVED_STATE_KEY, gameState);
   }, [gameState]);
 
   React.useEffect(() => {
-    saveToStorage("lexletDailySavedState", dailyGameState);
+    saveToStorage(SAVED_DAILY_STATE_KEY, dailyGameState);
   }, [dailyGameState]);
 
   // ******
@@ -139,7 +143,7 @@ export default function App(): React.JSX.Element {
   const [stats, setStats] = React.useState(statsInit());
 
   React.useEffect(() => {
-    saveToStorage("lexletStats", stats);
+    saveToStorage(SAVED_STATS_KEY, stats);
   }, [stats]);
   // ******
   // End stats setup

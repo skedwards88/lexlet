@@ -2,6 +2,8 @@ import {savedStatsValidQ} from "./statsValidQ";
 import {updateStatStreaks} from "./updateStatStreaks";
 import {getFromStorage} from "@skedwards88/shared-components/src/logic/safeStorage";
 
+export const SAVED_STATS_KEY = "lexletStats";
+
 export type Stats = {
   // last date played (to calculate streak)
   lastDatePlayed: string;
@@ -14,7 +16,7 @@ export type Stats = {
 };
 
 export function statsInit(): Stats {
-  const savedStats = getFromStorage("lexletStats", savedStatsValidQ);
+  const savedStats = getFromStorage(SAVED_STATS_KEY, savedStatsValidQ);
 
   if (savedStats) {
     // If stats are saved, use them

@@ -6,6 +6,9 @@ import type {LetterQu} from "@skedwards88/word_logic";
 import {getFromStorage} from "@skedwards88/shared-components/src/logic/safeStorage";
 import {savedStateValidQ} from "./savedStateValidQ";
 
+export const SAVED_STATE_KEY = "lexletGameSavedState";
+export const SAVED_DAILY_STATE_KEY = "lexletDailySavedState";
+
 export const colors = ["red", "yellow", "blue"] as const;
 
 export type Color = (typeof colors)[number];
@@ -59,9 +62,7 @@ export function gameInit({
     seed = getRandomSeed();
   }
 
-  const savedStateName = isDaily
-    ? "lexletDailySavedState"
-    : "lexletGameSavedState";
+  const savedStateName = isDaily ? SAVED_DAILY_STATE_KEY : SAVED_STATE_KEY;
 
   const savedState = getFromStorage(savedStateName, savedStateValidQ);
 

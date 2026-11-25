@@ -170,7 +170,7 @@ export function getPlayableBoard({
       const sumSimilarityScore = Object.values(
         patternData[pattern].similarityScores,
       ).reduce((currentSum, currentValue) => currentSum + currentValue, 0);
-      patternData[pattern]["sumSimilarityScore"] = sumSimilarityScore;
+      patternData[pattern].sumSimilarityScore = sumSimilarityScore;
     }
 
     const potentialPatterns = new Set(Object.keys(patternData));

@@ -24,11 +24,11 @@ export function determinePatternPreference(
   }
 
   // then prefer the pattern with fewer solutions that end in "s"
-  const patternANumS = Array.from(patternData[patternA].words).filter(
-    (word) => word[word.length - 1] === "S",
+  const patternANumS = Array.from(patternData[patternA].words).filter((word) =>
+    word.endsWith("S"),
   ).length;
-  const patternBNumS = Array.from(patternData[patternB].words).filter(
-    (word) => word[word.length - 1] === "S",
+  const patternBNumS = Array.from(patternData[patternB].words).filter((word) =>
+    word.endsWith("S"),
   ).length;
   if (patternANumS < patternBNumS) {
     return -1;

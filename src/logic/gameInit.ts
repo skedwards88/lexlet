@@ -90,12 +90,12 @@ export function gameInit({
     getWordLengthsForLevel(difficultyLevel);
 
   const [letters, colors, clueIndexes] = getPlayableBoard({
-    gridSize: gridSize,
-    minWordLength: minWordLength,
-    maxWordLength: maxWordLength,
-    easyMode: easyMode,
-    numClues: numClues,
-    seed: seed,
+    gridSize,
+    minWordLength,
+    maxWordLength,
+    easyMode,
+    numClues,
+    seed,
   });
 
   const clueMatches = clueIndexes.map(() => false);

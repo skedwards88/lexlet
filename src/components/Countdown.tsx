@@ -37,7 +37,9 @@ export function Countdown({
       }
     }, 60000);
 
-    return (): void => clearTimeout(timerID);
+    return (): void => {
+      clearTimeout(timerID);
+    };
   });
 
   return <p>{`Next daily challenge in \n${timeLeft}`}</p>;

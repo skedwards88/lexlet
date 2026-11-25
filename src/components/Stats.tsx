@@ -17,11 +17,11 @@ function Swatch({
       className="swatch colored"
       style={
         {
-          backgroundColor: `${color}`,
+          backgroundColor: color,
           "--i": pulseOrder,
         } as CSSPropertiesWithVars
       }
-    ></div>
+    />
   );
 }
 
@@ -59,9 +59,9 @@ export default function Stats({
         // The animation is fast enough that the pause if that happens still looks cohesive.
         pulseOrder={pickRandomIntBetween(1, maxPulseOrder)}
         key={JSON.stringify(colors)}
-      ></Swatch>
+      />
     ) : (
-      <div className="swatch empty" key={index}></div>
+      <div className="swatch empty" key={index} />
     );
   });
 
@@ -70,16 +70,18 @@ export default function Stats({
       <p>{`Collected ${stats.collectedSwatchIndexes.length} of ${palette.length} colors`}</p>
       <div id="palette">{swatches}</div>
       <div id="numbers">
-        <StatsNumber number={stats.streak} text={"daily streak"}></StatsNumber>
+        <StatsNumber number={stats.streak} text="daily streak" />
 
-        <StatsNumber number={stats.maxStreak} text={"max streak"}></StatsNumber>
+        <StatsNumber number={stats.maxStreak} text="max streak" />
       </div>
 
-      <small>{`Stats are stored locally on your device/browser.`}</small>
+      <small>Stats are stored locally on your device/browser.</small>
       <button
         className="close"
         id="statsClose"
-        onClick={() => setDisplay("game")}
+        onClick={() => {
+          setDisplay("game");
+        }}
       >
         Return
       </button>

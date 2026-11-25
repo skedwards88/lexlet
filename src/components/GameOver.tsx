@@ -5,7 +5,7 @@ import {Countdown} from "./Countdown";
 import Share from "@skedwards88/shared-components/src/components/Share";
 import {useMetadataContext} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
 import type {ReducerPayload} from "../logic/gameReducer";
-import {type Color} from "../logic/gameInit";
+import type {Color} from "../logic/gameInit";
 
 function resultToIcon({
   hints,
@@ -98,14 +98,14 @@ function NewSwatches({
             ref={swatchAnimatedRefs[index]}
             key={swatchIndex}
             style={{
-              backgroundColor: `${calculateMixedColor(palette[swatchIndex])}`,
+              backgroundColor: calculateMixedColor(palette[swatchIndex]),
               ...(swatchAnimationDistances[index]?.length && {
                 "--distanceX": `${swatchAnimationDistances[index][0]}px`,
                 "--distanceY": `${swatchAnimationDistances[index][1]}px`,
                 "--delay": `${2 + index / 5}s`,
               }),
             }}
-          ></div>
+          />
         ))}
       </div>
     </div>
@@ -134,18 +134,15 @@ export default function GameOver({
   const {userId, sessionId} = useMetadataContext();
 
   const result = resultToIcon({
-    hints: hints,
-    clueIndexes: clueIndexes,
-    colors: colors,
+    hints,
+    clueIndexes,
+    colors,
   });
 
   return (
     <div id="gameOver">
       {isDaily ? (
-        <Countdown
-          dispatchGameState={dispatchGameState}
-          seed={seed}
-        ></Countdown>
+        <Countdown dispatchGameState={dispatchGameState} seed={seed} />
       ) : (
         <p>Success!</p>
       )}
@@ -159,7 +156,7 @@ export default function GameOver({
           className="controlButton"
           userId={userId}
           sessionId={sessionId}
-        ></Share>
+        />
         {isDaily ? (
           <></>
         ) : (
@@ -170,13 +167,13 @@ export default function GameOver({
                 action: "newGame",
               });
             }}
-          ></button>
+          />
         )}
       </div>
       <NewSwatches
         newPaletteIndexes={newPaletteIndexes}
         swatchAnimationDestinationPosition={swatchAnimationDestinationPosition}
-      ></NewSwatches>
+      />
     </div>
   );
 }

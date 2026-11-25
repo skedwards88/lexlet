@@ -18,7 +18,7 @@ if (process.env["NODE_ENV"] !== "development" && "serviceWorker" in navigator) {
   const scope = "";
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register(path, {scope: scope})
+      .register(path, {scope})
       .then((registration) => {
         console.log("SW registered: ", registration);
       })

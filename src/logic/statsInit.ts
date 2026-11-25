@@ -25,16 +25,15 @@ export function statsInit(): Stats {
       ...updateStatStreaks(savedStats),
       collectedSwatchIndexes: savedStats.collectedSwatchIndexes || [],
     };
-  } else {
-    return {
-      // last date played (to calculate streak)
-      lastDatePlayed: new Date().toISOString(),
-      // consecutive days played
-      streak: 1,
-      // max consecutive days played
-      maxStreak: 1,
-      // indexes of the colors collected
-      collectedSwatchIndexes: [],
-    };
   }
+  return {
+    // last date played (to calculate streak)
+    lastDatePlayed: new Date().toISOString(),
+    // consecutive days played
+    streak: 1,
+    // max consecutive days played
+    maxStreak: 1,
+    // indexes of the colors collected
+    collectedSwatchIndexes: [],
+  };
 }

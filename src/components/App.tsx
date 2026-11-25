@@ -222,13 +222,13 @@ export default function App(): React.JSX.Element {
 
   switch (display) {
     case "announcement":
-      return <WhatsNew setDisplay={setDisplay}></WhatsNew>;
+      return <WhatsNew setDisplay={setDisplay} />;
 
     case "rules":
-      return <Rules setDisplay={setDisplay}></Rules>;
+      return <Rules setDisplay={setDisplay} />;
 
     case "stats":
-      return <Stats setDisplay={setDisplay} stats={stats}></Stats>;
+      return <Stats setDisplay={setDisplay} stats={stats} />;
 
     case "heart":
       return (
@@ -237,15 +237,13 @@ export default function App(): React.JSX.Element {
             setDisplay("game");
           }}
           games={["crossjig", "blobble", "wordfall", "gribbles", "logicGrid"]}
-          repoName={"lexlet"}
-          includeExtraInfo={true}
-          includeWordAttribution={true}
-          googleLink={
-            "https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
-          }
+          repoName="lexlet"
+          includeExtraInfo
+          includeWordAttribution
+          googleLink="https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
           userId={userId}
           sessionId={sessionId}
-        ></MoreGames>
+        />
       );
 
     case "settings":
@@ -272,9 +270,9 @@ export default function App(): React.JSX.Element {
           dispatchGameState={dispatchDailyGameState}
           stats={stats}
           setStats={setStats}
-          isDaily={true}
+          isDaily
           dailyIsSolved={dailyGameState.clueMatches.every((i) => i)}
-        ></Lexlet>
+        />
       );
 
     case "installOverview":
@@ -286,15 +284,13 @@ export default function App(): React.JSX.Element {
           pwaInstallAction={() => {
             setDisplay("pwaInstall");
           }}
-          googleAppLink={
-            "https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
-          }
+          googleAppLink="https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
           userId={userId}
           sessionId={sessionId}
           installPromptEvent={installPromptEvent}
           showInstallButton={showInstallButton}
           handleInstall={handleInstall}
-        ></InstallOverview>
+        />
       );
 
     case "pwaInstall":
@@ -303,13 +299,11 @@ export default function App(): React.JSX.Element {
           closeAction={() => {
             setDisplay("game");
           }}
-          googleAppLink={
-            "https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
-          }
-          pwaLink={"https://lexlet.com"}
+          googleAppLink="https://play.google.com/store/apps/details?id=com.palettegame.twa&hl=en_US"
+          pwaLink="https://lexlet.com"
           userId={userId}
           sessionId={sessionId}
-        ></PWAInstall>
+        />
       );
 
     default:
@@ -322,7 +316,7 @@ export default function App(): React.JSX.Element {
           setStats={setStats}
           isDaily={false}
           dailyIsSolved={dailyGameState.clueMatches.every((i) => i)}
-        ></Lexlet>
+        />
       );
   }
 }

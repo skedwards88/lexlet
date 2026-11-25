@@ -94,7 +94,7 @@ export default function Lexlet({
         isDaily={isDaily}
         dailyIsSolved={dailyIsSolved}
         dispatchGameState={dispatchGameState}
-      ></ControlBar>
+      />
       <Clues
         clueMatches={gameState.clueMatches}
         hints={gameState.hints}
@@ -106,13 +106,13 @@ export default function Lexlet({
         )}
         dispatchGameState={dispatchGameState}
         collectedSwatchIndexes={stats.collectedSwatchIndexes}
-      ></Clues>
+      />
       <CurrentWord
         letters={gameState.playedIndexes.map(
           (index) => gameState.letters[index],
         )}
         colors={gameState.playedIndexes.map((index) => gameState.colors[index])}
-      ></CurrentWord>
+      />
       {gameState.lastInvalidWord ? (
         <div id="wordResult" className="fadeOut">
           Unknown word
@@ -141,7 +141,7 @@ export default function Lexlet({
           gameOver={gameState.clueMatches.every((i) => i)}
           dispatchGameState={dispatchGameState}
           collectedSwatchIndexes={stats.collectedSwatchIndexes}
-        ></Board>
+        />
       )}
     </div>
   );

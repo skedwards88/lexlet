@@ -1,6 +1,6 @@
 import React from "react";
 import type {ReducerPayload} from "../logic/gameReducer";
-import {type LetterQu} from "@skedwards88/word_logic";
+import type {LetterQu} from "@skedwards88/word_logic";
 import type {Color} from "../logic/gameInit";
 
 function Letter({
@@ -78,9 +78,15 @@ function Letter({
     <div
       className={`letter ${color}`}
       ref={letterRef}
-      onPointerDown={(e) => handlePointerDown(e, index)}
-      onPointerEnter={(e) => handlePointerEnter(e, index, letterAvailability)}
-      onPointerUp={(e) => handlePointerUp(e)}
+      onPointerDown={(e) => {
+        handlePointerDown(e, index);
+      }}
+      onPointerEnter={(e) => {
+        handlePointerEnter(e, index, letterAvailability);
+      }}
+      onPointerUp={(e) => {
+        handlePointerUp(e);
+      }}
       draggable={false}
     >
       {letter}
@@ -112,7 +118,7 @@ export default function Board({
       dispatchGameState={dispatchGameState}
       key={`${index}${letter}${colors[index]}`}
       collectedSwatchIndexes={collectedSwatchIndexes}
-    ></Letter>
+    />
   ));
 
   const numColumns = Math.sqrt(letters.length);

@@ -10,7 +10,7 @@ import type {CSSPropertiesWithVars} from "../CSSPropertiesWithVars";
 export default function ControlBar({
   setDisplay,
   swatchAnimationDestinationRef,
-  newPaletteIndexes = [],
+  newPaletteIndexes,
   isDaily,
   dailyIsSolved,
   dispatchGameState,
@@ -31,7 +31,12 @@ export default function ControlBar({
   return (
     <div id="controls">
       {isDaily ? (
-        <button id="exitDailyButton" onClick={() => setDisplay("game")}>
+        <button
+          id="exitDailyButton"
+          onClick={() => {
+            setDisplay("game");
+          }}
+        >
           Exit daily
         </button>
       ) : (
@@ -39,8 +44,10 @@ export default function ControlBar({
           <button
             id={dailyIsSolved ? "calendarButtonSolved" : "calendarButton"}
             className="controlButton"
-            onClick={() => setDisplay("daily")}
-          ></button>
+            onClick={() => {
+              setDisplay("daily");
+            }}
+          />
           <button
             id="newGameButton"
             className="controlButton"
@@ -49,26 +56,32 @@ export default function ControlBar({
                 action: "newGame",
               });
             }}
-          ></button>
+          />
           <button
             id="settingsButton"
             className="controlButton"
-            onClick={() => setDisplay("settings")}
-          ></button>
+            onClick={() => {
+              setDisplay("settings");
+            }}
+          />
         </>
       )}
 
       <button
         id="rulesButton"
         className="controlButton"
-        onClick={() => setDisplay("rules")}
-      ></button>
+        onClick={() => {
+          setDisplay("rules");
+        }}
+      />
 
       <button
         id="heartButton"
         className="controlButton"
-        onClick={() => setDisplay("heart")}
-      ></button>
+        onClick={() => {
+          setDisplay("heart");
+        }}
+      />
 
       <Share
         appName="Lexlet"
@@ -79,7 +92,7 @@ export default function ControlBar({
         className="controlButton"
         userId={userId}
         sessionId={sessionId}
-      ></Share>
+      />
 
       <button
         id="statsButton"
@@ -89,24 +102,26 @@ export default function ControlBar({
         ref={swatchAnimationDestinationRef}
         style={
           {
-            "--colorA": `${flashColors[0] || "transparent"}`,
-            "--colorB": `${flashColors[1] || "transparent"}`,
-            "--colorC": `${flashColors[2] || "transparent"}`,
-            "--colorD": `${flashColors[3] || "transparent"}`,
-            "--colorE": `${flashColors[4] || "transparent"}`,
+            "--colorA": flashColors[0] || "transparent",
+            "--colorB": flashColors[1] || "transparent",
+            "--colorC": flashColors[2] || "transparent",
+            "--colorD": flashColors[3] || "transparent",
+            "--colorE": flashColors[4] || "transparent",
           } as CSSPropertiesWithVars
         }
         onClick={() => {
           setDisplay("stats");
         }}
-      ></button>
+      />
 
       {!isRunningStandalone() ? (
         <button
           id="installButton"
           className="controlButton"
-          onClick={() => setDisplay("installOverview")}
-        ></button>
+          onClick={() => {
+            setDisplay("installOverview");
+          }}
+        />
       ) : (
         <></>
       )}

@@ -229,8 +229,8 @@ export function gameReducer(
     return {
       ...currentGameState,
       playedIndexes: [],
-      clueMatches: clueMatches,
-      clueIndexes: clueIndexes,
+      clueMatches,
+      clueIndexes,
       wordInProgress: false,
       lastInvalidWord: null,
       newPaletteIndexes: newIndexes,
@@ -243,10 +243,9 @@ export function gameReducer(
       seed: undefined,
       useSaved: false,
     });
-  } else {
-    console.log(
-      `unknown action: ${(payload as unknown as {action: string}).action}`,
-    );
-    return currentGameState;
   }
+  console.log(
+    `unknown action: ${(payload as unknown as {action: string}).action}`,
+  );
+  return currentGameState;
 }

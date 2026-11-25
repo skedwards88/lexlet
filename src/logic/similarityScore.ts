@@ -30,8 +30,8 @@ export function getWordSimilarityScore(word1: string, word2: string): number {
   if (word1 === word2) return 1;
 
   // if the words are exactly the same if 's' is appended to either
-  if (word1 + "S" === word2) return 1;
-  if (word1 === word2 + "S") return 1;
+  if (`${word1}S` === word2) return 1;
+  if (word1 === `${word2}S`) return 1;
 
   // Calculate the fraction of the word that is the same starting at the first letter
   // e.g. COOK vs COOLING share the first 3 letters,

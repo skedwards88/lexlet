@@ -104,18 +104,16 @@ function Clue({
       className={`clueBox ${color}`}
       key={`${index}`}
       style={
-        clueSolved
-          ? {backgroundColor: `${calculateMixedColor(clueColors)}`}
-          : {}
+        clueSolved ? {backgroundColor: calculateMixedColor(clueColors)} : {}
       }
-      onClick={() =>
+      onClick={() => {
         dispatchGameState({
           action: "hint",
           clueIndex,
           boxIndex: index,
           collectedSwatchIndexes,
-        })
-      }
+        });
+      }}
     >
       {hint[index] || clueMatch ? clueLetters[index].toUpperCase() : ""}
     </button>
@@ -149,7 +147,7 @@ export default function Clues({
       dispatchGameState={dispatchGameState}
       clueIndex={index}
       collectedSwatchIndexes={collectedSwatchIndexes}
-    ></Clue>
+    />
   ));
 
   return <div id="clues">{clueDisplays}</div>;

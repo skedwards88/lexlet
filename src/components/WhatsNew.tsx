@@ -7,7 +7,7 @@ export default function WhatsNew({
 }): React.JSX.Element {
   return (
     <div className="App whatsNew">
-      <h1 id="whatsNewHeader">What's New</h1>
+      <h1 id="whatsNewHeader">What&apos;s New</h1>
       <p id="whatsNewText">
         Same game, new name: The app is now called Lexlet!
         {`\n\n`}

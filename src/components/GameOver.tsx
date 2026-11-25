@@ -48,7 +48,7 @@ function NewSwatches({
 }: {
   newPaletteIndexes: number[];
   swatchAnimationDestinationPosition: [number, number] | null;
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const swatchAnimatedRefs = [
     React.useRef<HTMLDivElement | null>(null),
     React.useRef<HTMLDivElement | null>(null),
@@ -83,12 +83,12 @@ function NewSwatches({
   }, [swatchAnimationDestinationPosition]); // Can ignore the warning about needing to include refs in the dep array
 
   if (!newPaletteIndexes.length) {
-    return <></>;
+    return null;
   }
 
   return (
     <div>
-      <p>{`${newPaletteIndexes.length} new color${
+      <p>{`${String(newPaletteIndexes.length)} new color${
         newPaletteIndexes.length === 1 ? "" : "s"
       } discovered!`}</p>
       <div id="swatches">
@@ -99,10 +99,10 @@ function NewSwatches({
             key={swatchIndex}
             style={{
               backgroundColor: calculateMixedColor(palette[swatchIndex]),
-              ...(swatchAnimationDistances[index]?.length && {
-                "--distanceX": `${swatchAnimationDistances[index][0]}px`,
-                "--distanceY": `${swatchAnimationDistances[index][1]}px`,
-                "--delay": `${2 + index / 5}s`,
+              ...(String(swatchAnimationDistances[index]?.length) && {
+                "--distanceX": `${String(swatchAnimationDistances[index][0])}px`,
+                "--distanceY": `${String(swatchAnimationDistances[index][1])}px`,
+                "--delay": `${String(2 + index / 5)}s`,
               }),
             }}
           />
@@ -157,9 +157,7 @@ export default function GameOver({
           userId={userId}
           sessionId={sessionId}
         />
-        {isDaily ? (
-          <></>
-        ) : (
+        {isDaily ? null : (
           <button
             id="newGameButton"
             onClick={() => {

@@ -122,9 +122,7 @@ export default function ControlBar({
             setDisplay("installOverview");
           }}
         />
-      ) : (
-        <></>
-      )}
+      ) : null}
     </div>
   );
 }

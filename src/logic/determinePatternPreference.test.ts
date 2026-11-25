@@ -92,7 +92,7 @@ describe("determinePatternPreference", () => {
     potentialPatterns.sort((patternA, patternB) =>
       determinePatternPreference(patternA, patternB, patternData),
     );
-    expect(potentialPatterns).toEqual([
+    expect(potentialPatterns).toStrictEqual([
       "pattern2",
       "pattern1",
       "pattern4",

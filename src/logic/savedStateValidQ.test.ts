@@ -17,6 +17,7 @@ describe("savedStateValidQ", () => {
     expect(savedStateValidQ(JSONifiedSavedState)).toBe(true);
   });
 
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   test.each([null, undefined, 1, "test", true, [], (): void => {}])(
     "non-object input is invalid: %p",
     (input) => {
@@ -24,11 +25,13 @@ describe("savedStateValidQ", () => {
     },
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   test.each(Object.keys(validGameState) as (keyof GameState)[])(
     "missing key is invalid: %s",
     (key) => {
       const clone = structuredClone(validGameState);
 
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete clone[key];
       expect(savedStateValidQ(clone)).toBe(false);
     },

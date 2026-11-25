@@ -113,13 +113,11 @@ export default function Lexlet({
         )}
         colors={gameState.playedIndexes.map((index) => gameState.colors[index])}
       />
-      {gameState.lastInvalidWord ? (
+      {gameState.lastInvalidWord != null ? (
         <div id="wordResult" className="fadeOut">
           Unknown word
         </div>
-      ) : (
-        <></>
-      )}
+      ) : null}
       {isGameOver ? (
         <GameOver
           hints={gameState.hints}

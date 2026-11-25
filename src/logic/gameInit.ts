@@ -54,13 +54,13 @@ export function gameInit({
   isDaily?: boolean;
   seed?: string | undefined;
 }): GameState {
+  let resolvedSeed = seed;
+
   if (isDaily) {
-    seed = getSeedFromDate();
+    resolvedSeed = getSeedFromDate();
   }
 
-  if (!seed) {
-    seed = getRandomSeed();
-  }
+  resolvedSeed ??= getRandomSeed();
 
   const savedStateName = isDaily ? SAVED_DAILY_STATE_KEY : SAVED_STATE_KEY;
 
@@ -71,11 +71,11 @@ export function gameInit({
     savedState != null &&
     // If daily, use the saved state if the seed matches
     // otherwise, we don't care if the seed matches
-    (!isDaily || savedState.seed == seed)
+    (!isDaily || savedState.seed === resolvedSeed)
   ) {
     return {
       ...savedState,
-      newPaletteIndexes: savedState.newPaletteIndexes || [],
+      newPaletteIndexes: savedState.newPaletteIndexes,
       isResumedFromSave: true,
     };
   }
@@ -83,11 +83,14 @@ export function gameInit({
   const gridSize = 4;
   const numClues = 5;
   const easyMode = true;
-  difficultyLevel = isDaily
+
+  const resolvedDifficultyLevel = isDaily
     ? getDifficultyLevelForDay()
-    : difficultyLevel || savedState?.difficultyLevel || 3;
-  const [minWordLength, maxWordLength] =
-    getWordLengthsForLevel(difficultyLevel);
+    : (difficultyLevel ?? savedState?.difficultyLevel ?? 3);
+
+  const [minWordLength, maxWordLength] = getWordLengthsForLevel(
+    resolvedDifficultyLevel,
+  );
 
   const [letters, colors, clueIndexes] = getPlayableBoard({
     gridSize,
@@ -95,14 +98,14 @@ export function gameInit({
     maxWordLength,
     easyMode,
     numClues,
-    seed,
+    seed: resolvedSeed,
   });
 
   const clueMatches = clueIndexes.map(() => false);
   const hints = clueIndexes.map((clue) => clue.map(() => false));
 
   return {
-    seed,
+    seed: resolvedSeed,
     letters,
     colors,
     clueIndexes,
@@ -111,7 +114,7 @@ export function gameInit({
     hints,
     lastInvalidWord: null,
     newPaletteIndexes: [],
-    difficultyLevel,
+    difficultyLevel: resolvedDifficultyLevel,
     isDaily,
     isResumedFromSave: false,
     wordInProgress: false,

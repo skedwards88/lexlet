@@ -23,7 +23,7 @@ export function statsInit(): Stats {
     return {
       ...savedStats,
       ...updateStatStreaks(savedStats),
-      collectedSwatchIndexes: savedStats.collectedSwatchIndexes || [],
+      collectedSwatchIndexes: savedStats.collectedSwatchIndexes,
     };
   }
   return {

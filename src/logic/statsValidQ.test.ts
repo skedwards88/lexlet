@@ -15,6 +15,7 @@ describe("savedStatsValidQ", () => {
     expect(savedStatsValidQ(JSONifiedSavedState)).toBe(true);
   });
 
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   test.each([null, undefined, 1, "test", true, [], (): void => {}])(
     "non-object input is invalid: %p",
     (input) => {
@@ -22,11 +23,13 @@ describe("savedStatsValidQ", () => {
     },
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   test.each(Object.keys(validStats) as (keyof Stats)[])(
     "missing key is invalid: %s",
     (key) => {
       const clone = structuredClone(validStats);
 
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete clone[key];
       expect(savedStatsValidQ(clone)).toBe(false);
     },

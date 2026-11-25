@@ -257,7 +257,7 @@ export default function App(): React.JSX.Element {
 
     case "daily":
       // force reinitialize the daily state if the day has changed
-      if (dailyGameState.seed != getSeedFromDate()) {
+      if (dailyGameState.seed !== getSeedFromDate()) {
         dispatchDailyGameState({
           action: "newGame",
           isDaily: true,
@@ -306,7 +306,7 @@ export default function App(): React.JSX.Element {
         />
       );
 
-    default:
+    case "game":
       return (
         <Lexlet
           setDisplay={setDisplay}
@@ -318,5 +318,11 @@ export default function App(): React.JSX.Element {
           dailyIsSolved={dailyGameState.clueMatches.every((i) => i)}
         />
       );
+
+    default: {
+      const exhaustiveCheck: never = display;
+
+      throw new Error(`Invalid display type ${String(exhaustiveCheck)}`);
+    }
   }
 }

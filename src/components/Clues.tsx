@@ -3,12 +3,16 @@ import type {Color} from "../logic/gameInit";
 import type {ReducerPayload} from "../logic/gameReducer";
 
 function convertToRGB(
-  red: number,
-  yellow: number,
-  blue: number,
+  rawRed: number,
+  rawYellow: number,
+  rawBlue: number,
 ): [number, number, number] {
   // Convert RYB to RGB
   // I pulled these calculations from the internet and made some tweaks until it looked "right-ish"
+
+  let red = rawRed;
+  let yellow = rawYellow;
+  let blue = rawBlue;
 
   // Subtract the "whiteness"
   const whiteness = Math.min(red, yellow, blue);
@@ -78,7 +82,7 @@ export function calculateMixedColor(colors: Color[]): string {
     blueAverage,
   );
 
-  return `rgba(${convertedRed}, ${convertedYellow}, ${convertedBlue}, 0.8)`;
+  return `rgba(${String(convertedRed)}, ${String(convertedYellow)}, ${String(convertedBlue)}, 0.8)`;
 }
 
 function Clue({

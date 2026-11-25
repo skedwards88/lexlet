@@ -67,7 +67,7 @@ export default function Stats({
 
   return (
     <div className="App stats">
-      <p>{`Collected ${stats.collectedSwatchIndexes.length} of ${palette.length} colors`}</p>
+      <p>{`Collected ${String(stats.collectedSwatchIndexes.length)} of ${String(palette.length)} colors`}</p>
       <div id="palette">{swatches}</div>
       <div id="numbers">
         <StatsNumber number={stats.streak} text="daily streak" />

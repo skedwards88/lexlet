@@ -124,7 +124,7 @@ export default function Board({
   const numColumns = Math.sqrt(letters.length);
 
   return (
-    <div id="board" className={`rows${numColumns}`}>
+    <div id="board" className={`rows${String(numColumns)}`}>
       {board}{" "}
     </div>
   );

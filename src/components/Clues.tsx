@@ -1,5 +1,4 @@
-import type {LetterQu} from "@skedwards88/word_logic";
-import type {Color} from "../logic/gameInit";
+import type {Clue, Color} from "../logic/gameInit";
 import type {ReducerPayload} from "../logic/gameReducer";
 
 function convertToRGB(
@@ -86,29 +85,25 @@ export function calculateMixedColor(colors: Color[]): string {
 }
 
 function Clue({
-  clueColors,
-  clueMatch,
-  clueLetters,
-  hint,
+  clue,
   dispatchGameState,
   clueIndex,
   collectedSwatchIndexes,
 }: {
-  clueColors: Color[];
-  clueMatch: boolean;
-  clueLetters: LetterQu[];
-  hint: boolean[];
+  clue: Clue;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   clueIndex: number;
   collectedSwatchIndexes: number[];
 }): React.JSX.Element {
-  const clueSolved = clueMatch || hint.every((i) => i);
-  const boxes = clueColors.map((color, index) => (
+  const clueSolved = clue.every(({displayedLetter}) => displayedLetter !== "");
+  const boxes = clue.map(({color, displayedLetter}, index) => (
     <button
       className={`clueBox ${color}`}
       key={`${index}`}
       style={
-        clueSolved ? {backgroundColor: calculateMixedColor(clueColors)} : {}
+        clueSolved
+          ? {backgroundColor: calculateMixedColor(clue.map(({color}) => color))}
+          : {}
       }
       onClick={() => {
         dispatchGameState({
@@ -119,35 +114,26 @@ function Clue({
         });
       }}
     >
-      {hint[index] || clueMatch ? clueLetters[index].toUpperCase() : ""}
+      {displayedLetter}
     </button>
   ));
 
-  return <div className={`clue ${clueMatch ? "matched" : ""}`}>{boxes}</div>;
+  return <div className={`clue ${clueSolved ? "matched" : ""}`}>{boxes}</div>;
 }
 
 export default function Clues({
-  clueColors,
-  clueMatches,
-  clueLetters,
-  hints,
+  clues,
   dispatchGameState,
   collectedSwatchIndexes,
 }: {
-  clueColors: Color[][];
-  clueMatches: boolean[];
-  clueLetters: LetterQu[][];
-  hints: boolean[][];
+  clues: Clue[];
   dispatchGameState: React.Dispatch<ReducerPayload>;
   collectedSwatchIndexes: number[];
 }): React.JSX.Element {
-  const clueDisplays = clueColors.map((_, index) => (
+  const clueDisplays = clues.map((clue, index) => (
     <Clue
-      clueColors={clueColors[index]}
-      clueMatch={clueMatches[index]}
-      clueLetters={clueLetters[index]}
-      key={`${index}${String(clueColors[index])}`}
-      hint={hints[index]}
+      clue={clue}
+      key={`${index}${JSON.stringify(clue.map(({color}) => color))}`}
       dispatchGameState={dispatchGameState}
       clueIndex={index}
       collectedSwatchIndexes={collectedSwatchIndexes}

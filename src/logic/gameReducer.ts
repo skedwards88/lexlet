@@ -4,6 +4,7 @@ import {arraysMatchQ} from "@skedwards88/word_logic";
 import {gameInit, type GameState} from "./gameInit";
 import {trie} from "./trie";
 import {getNewPaletteIndexes} from "./getNewPaletteIndexes";
+import {gameOverQ} from "./gameOverQ";
 
 export type ReducerPayload =
   | {
@@ -51,43 +52,32 @@ export function gameReducer(
       const {clueIndex, boxIndex} = payload;
 
       // If we already gave a hint for that location, return early
-      if (currentGameState.hints[clueIndex][boxIndex]) {
+      if (currentGameState.clues[clueIndex][boxIndex].hintUsed) {
         return currentGameState;
       }
 
-      const newHints = structuredClone(currentGameState.hints);
-      newHints[clueIndex][boxIndex] = true;
+      const newClues = structuredClone(currentGameState.clues);
+      newClues[clueIndex][boxIndex].hintUsed = true;
+      newClues[clueIndex][boxIndex].displayedLetter =
+        newClues[clueIndex][boxIndex].letter;
 
-      // If all boxes in the clue have been hinted, that clue is fully solved
-      const clueFullyHinted = newHints[clueIndex].every(Boolean);
-
-      if (!clueFullyHinted) {
-        return {...currentGameState, hints: newHints};
-      }
-
-      const newClueMatches = structuredClone(currentGameState.clueMatches);
-      newClueMatches[clueIndex] = true;
-
-      const gameIsComplete = newClueMatches.every(Boolean);
+      const gameIsComplete = gameOverQ(newClues);
 
       if (!gameIsComplete) {
         return {
           ...currentGameState,
-          hints: newHints,
-          clueMatches: newClueMatches,
+          clues: newClues,
         };
       }
 
       const newPaletteIndexes = getNewPaletteIndexes({
         previouslyCollectedIndexes: payload.collectedSwatchIndexes,
-        clueIndexes: currentGameState.clueIndexes,
-        boardColors: currentGameState.colors,
+        clues: currentGameState.clues,
       });
 
       return {
         ...currentGameState,
-        hints: newHints,
-        clueMatches: newClueMatches,
+        clues: newClues,
         newPaletteIndexes,
       };
     }
@@ -102,8 +92,8 @@ export function gameReducer(
             currentGameState.playedIndexes.length - 1
           ],
         indexB: payload.letterIndex,
-        numColumns: Math.sqrt(currentGameState.letters.length),
-        numRows: Math.sqrt(currentGameState.letters.length),
+        numColumns: Math.sqrt(currentGameState.board.length),
+        numRows: Math.sqrt(currentGameState.board.length),
       });
       if (!isNeighboring) {
         return currentGameState;
@@ -147,18 +137,24 @@ export function gameReducer(
         return currentGameState;
       }
 
-      // there is a small chance that an update to the word list
-      // is pushed after a game is generated for a user
-      // so if the word matches one of the clue indexes, consider it valid
-      const matchesSolution = currentGameState.clueIndexes.some((indexes) =>
-        arraysMatchQ(indexes, currentGameState.playedIndexes),
-      );
-
-      // check if word is a real word
       const word = currentGameState.playedIndexes
-        .map((index) => currentGameState.letters[index])
+        .map((index) => currentGameState.board[index].letter)
         .join("")
         .toUpperCase();
+
+      // there is a small chance that an update to the word list
+      // is pushed after a game is generated for a user
+      // so if the word matches one of the official solutions, consider it valid
+      const officialSolutions = currentGameState.clues.map((clue) =>
+        clue
+          .map(({letter}) => letter)
+          .join("")
+          .toUpperCase(),
+      );
+
+      const matchesSolution = officialSolutions.includes(word);
+
+      // check if word is a real word
       const {isWord} = isKnown(word, trie);
       if (!isWord && !matchesSolution) {
         return {
@@ -170,30 +166,27 @@ export function gameReducer(
         };
       }
 
+      const newClues = structuredClone(currentGameState.clues);
+
       // check if the word matches a pattern
       let foundPatternMatch = false;
       const currentColors = currentGameState.playedIndexes.map(
-        (index) => currentGameState.colors[index],
+        (index) => currentGameState.board[index].color,
       );
-      const clueMatches = structuredClone(currentGameState.clueMatches);
-      const clueIndexes = structuredClone(currentGameState.clueIndexes);
-      for (
-        let clueIndex = 0;
-        clueIndex < currentGameState.clueIndexes.length;
-        clueIndex++
-      ) {
+      for (const clue of newClues) {
         // go to the next iteration if we already have a match for the clue
-        if (clueMatches[clueIndex]) {
+        if (clue.every(({displayedLetter}) => displayedLetter !== "")) {
           continue;
         }
-        const comparisonColors = currentGameState.clueIndexes[clueIndex].map(
-          (index) => currentGameState.colors[index],
-        );
+
+        const comparisonColors = clue.map(({color}) => color);
+
         if (arraysMatchQ(currentColors, comparisonColors)) {
           // If we found a match, indicate that the match is found
           // And also replace the clue letters with the found word
-          clueMatches[clueIndex] = true;
-          clueIndexes[clueIndex] = currentGameState.playedIndexes;
+          clue.forEach((box, index) => {
+            box.displayedLetter = word[index];
+          });
 
           foundPatternMatch = true;
 
@@ -212,14 +205,13 @@ export function gameReducer(
         };
       }
 
-      const gameIsComplete = clueMatches.every((i) => i);
+      const gameIsComplete = gameOverQ(newClues);
 
       if (!gameIsComplete) {
         return {
           ...currentGameState,
           playedIndexes: [],
-          clueMatches,
-          clueIndexes,
+          clues: newClues,
           wordInProgress: false,
           lastInvalidWord: null,
         };
@@ -227,15 +219,13 @@ export function gameReducer(
 
       const newIndexes = getNewPaletteIndexes({
         previouslyCollectedIndexes: payload.collectedSwatchIndexes,
-        clueIndexes,
-        boardColors: currentGameState.colors,
+        clues: newClues,
       });
 
       return {
         ...currentGameState,
         playedIndexes: [],
-        clueMatches,
-        clueIndexes,
+        clues: newClues,
         wordInProgress: false,
         lastInvalidWord: null,
         newPaletteIndexes: newIndexes,

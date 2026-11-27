@@ -1,20 +1,16 @@
 import {palette} from "../components/palette";
 import {colorsIdenticalQ} from "./colorsIdenticalQ";
-import type {Color} from "./gameInit";
+import type {Clue} from "./gameInit";
 
 export function getNewPaletteIndexes({
   previouslyCollectedIndexes,
-  clueIndexes,
-  boardColors,
+  clues,
 }: {
   previouslyCollectedIndexes: number[];
-  clueIndexes: number[][];
-  boardColors: Color[];
+  clues: Clue[];
 }): number[] {
   // Figure out which colors were made this game
-  const colorsCreated = clueIndexes.map((indexes) =>
-    indexes.map((index) => boardColors[index]),
-  );
+  const colorsCreated = clues.map((clue) => clue.map(({color}) => color));
 
   const paletteIndexes = colorsCreated.map((colorCreated) =>
     palette.findIndex((color) => colorsIdenticalQ(color, colorCreated)),

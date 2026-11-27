@@ -5,17 +5,9 @@ import {Countdown} from "./Countdown";
 import Share from "@skedwards88/shared-components/src/components/Share";
 import {useMetadataContext} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
 import type {ReducerPayload} from "../logic/gameReducer";
-import type {Color} from "../logic/gameInit";
+import type {Clue} from "../logic/gameInit";
 
-function resultToIcon({
-  hints,
-  clueIndexes,
-  colors,
-}: {
-  hints: boolean[][];
-  clueIndexes: number[][];
-  colors: Color[];
-}): string {
+function resultToIcon(clues: Clue[]): string {
   const boxTranslation = {
     red: "🟥",
     blue: "🟦",
@@ -24,18 +16,13 @@ function resultToIcon({
   };
 
   let result = "";
-  for (let clueIndex = 0; clueIndex < clueIndexes.length; clueIndex++) {
+  for (const clue of clues) {
     result += "\n\n";
-    for (
-      let boxIndex = 0;
-      boxIndex < clueIndexes[clueIndex].length;
-      boxIndex++
-    ) {
-      if (hints[clueIndex][boxIndex]) {
+    for (const {hintUsed, color} of clue) {
+      if (hintUsed) {
         result += boxTranslation.hint;
       } else {
-        const boardIndex = clueIndexes[clueIndex][boxIndex];
-        result += boxTranslation[colors[boardIndex]];
+        result += boxTranslation[color];
       }
     }
   }
@@ -99,7 +86,7 @@ function NewSwatches({
             key={swatchIndex}
             style={{
               backgroundColor: calculateMixedColor(palette[swatchIndex]),
-              ...(String(swatchAnimationDistances[index]?.length) && {
+              ...(swatchAnimationDistances[index]?.length && {
                 "--distanceX": `${String(swatchAnimationDistances[index][0])}px`,
                 "--distanceY": `${String(swatchAnimationDistances[index][1])}px`,
                 "--delay": `${String(2 + index / 5)}s`,
@@ -113,18 +100,14 @@ function NewSwatches({
 }
 
 export default function GameOver({
-  hints,
-  clueIndexes,
-  colors,
+  clues,
   newPaletteIndexes,
   swatchAnimationDestinationPosition,
   dispatchGameState,
   seed,
   isDaily,
 }: {
-  hints: boolean[][];
-  clueIndexes: number[][];
-  colors: Color[];
+  clues: Clue[];
   newPaletteIndexes: number[];
   swatchAnimationDestinationPosition: [number, number] | null;
   dispatchGameState: React.Dispatch<ReducerPayload>;
@@ -133,11 +116,7 @@ export default function GameOver({
 }): React.JSX.Element {
   const {userId, sessionId} = useMetadataContext();
 
-  const result = resultToIcon({
-    hints,
-    clueIndexes,
-    colors,
-  });
+  const result = resultToIcon(clues);
 
   return (
     <div id="gameOver">

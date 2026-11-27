@@ -1,7 +1,7 @@
 import React from "react";
 import type {ReducerPayload} from "../logic/gameReducer";
 import type {LetterQu} from "@skedwards88/word_logic";
-import type {Color} from "../logic/gameInit";
+import type {Board, Color} from "../logic/gameInit";
 
 function Letter({
   letter,
@@ -95,37 +95,35 @@ function Letter({
 }
 
 export default function Board({
-  letters,
-  colors,
+  board,
   playedIndexes,
   gameOver,
   dispatchGameState,
   collectedSwatchIndexes,
 }: {
-  letters: LetterQu[];
-  colors: Color[];
+  board: Board;
   playedIndexes: number[];
   gameOver: boolean;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   collectedSwatchIndexes: number[];
 }): React.JSX.Element {
-  const board = letters.map((letter, index) => (
+  const letters = board.map(({letter, color}, index) => (
     <Letter
       letter={letter}
-      color={colors[index]}
+      color={color}
       letterAvailability={gameOver ? false : !playedIndexes.includes(index)}
       index={index}
       dispatchGameState={dispatchGameState}
-      key={`${index}${letter}${colors[index]}`}
+      key={`${index}${letter}${color}`}
       collectedSwatchIndexes={collectedSwatchIndexes}
     />
   ));
 
-  const numColumns = Math.sqrt(letters.length);
+  const numColumns = Math.sqrt(board.length);
 
   return (
     <div id="board" className={`rows${String(numColumns)}`}>
-      {board}{" "}
+      {letters}{" "}
     </div>
   );
 }

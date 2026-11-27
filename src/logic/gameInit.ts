@@ -13,14 +13,23 @@ export const colors = ["red", "yellow", "blue"] as const;
 
 export type Color = (typeof colors)[number];
 
+export type Clue = {
+  letter: LetterQu;
+  displayedLetter: LetterQu | "";
+  color: Color;
+  hintUsed: boolean;
+}[];
+
+export type Board = {
+  letter: LetterQu;
+  color: Color;
+}[];
+
 export type GameState = {
   seed: string;
-  letters: LetterQu[];
-  colors: Color[];
-  clueIndexes: number[][];
-  clueMatches: boolean[];
+  board: Board;
+  clues: Clue[];
   playedIndexes: number[];
-  hints: boolean[][];
   lastInvalidWord: string | null;
   newPaletteIndexes: number[];
   difficultyLevel: number;
@@ -92,7 +101,7 @@ export function gameInit({
     resolvedDifficultyLevel,
   );
 
-  const [letters, colors, clueIndexes] = getPlayableBoard({
+  const [board, clues] = getPlayableBoard({
     gridSize,
     minWordLength,
     maxWordLength,
@@ -101,17 +110,11 @@ export function gameInit({
     seed: resolvedSeed,
   });
 
-  const clueMatches = clueIndexes.map(() => false);
-  const hints = clueIndexes.map((clue) => clue.map(() => false));
-
   return {
     seed: resolvedSeed,
-    letters,
-    colors,
-    clueIndexes,
-    clueMatches,
+    board,
+    clues,
     playedIndexes: [],
-    hints,
     lastInvalidWord: null,
     newPaletteIndexes: [],
     difficultyLevel: resolvedDifficultyLevel,

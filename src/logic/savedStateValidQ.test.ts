@@ -66,43 +66,86 @@ describe("savedStateValidQ", () => {
     ["playedIndexes", [1, 2.2, 3]],
     ["playedIndexes", [1, -2, 3]],
     ["playedIndexes", [1, NaN]],
-    ["letters", "ABC"],
-    ["letters", ["ABC"]],
-    ["letters", ["A", "1"]],
-    ["letters", ["A", "a"]],
-    ["letters", ["A", "Q"]],
-    ["letters", ["A", 1]],
-    ["letters", []],
     ["wordInProgress", "true"],
     ["wordInProgress", undefined],
     ["wordInProgress", null],
     ["isResumedFromSave", "true"],
     ["isResumedFromSave", undefined],
     ["isResumedFromSave", null],
-    ["colors", "red"],
-    ["colors", ["red", "green"]],
-    ["colors", []],
-    ["clueMatches", true],
-    ["clueMatches", [true, "false"]],
-    ["clueMatches", []],
-    ["hints", [true, false]],
-    ["hints", [[true, "false"]]],
-    ["hints", [[]]],
-    ["hints", []],
     ["newPaletteIndexes", "not an array"],
     ["newPaletteIndexes", [1, "2", 3]],
     ["newPaletteIndexes", [1, -2, 3]],
     ["newPaletteIndexes", [1, 2.2, 3]],
     ["newPaletteIndexes", [1, NaN]],
-    ["hints", [1, 2]],
-    ["hints", [[1, "2"]]],
-    ["hints", [[1, -2]]],
-    ["hints", [[1, 2.2]]],
-    ["hints", [[]]],
-    ["hints", []],
   ])("wrong type is invalid: %s - %j", (key, value) => {
     expect(savedStateValidQ({...validGameState, [key]: value})).toBe(false);
   });
+
+  test.each(["ABC", ["A"], "1", 1, "a", "Q", null, undefined, true])(
+    "wrong board letter type is invalid: %j",
+    (value) => {
+      const newBoard = structuredClone(validGameState.board);
+      newBoard[1].letter = value;
+      expect(savedStateValidQ({...validGameState, board: newBoard})).toBe(
+        false,
+      );
+    },
+  );
+
+  test.each(["green", ["red"], "1", 1, "a", "Q", null, undefined, true])(
+    "wrong board color type is invalid: %j",
+    (value) => {
+      const newBoard = structuredClone(validGameState.board);
+      newBoard[1].color = value;
+      expect(savedStateValidQ({...validGameState, board: newBoard})).toBe(
+        false,
+      );
+    },
+  );
+
+  test.each(["ABC", ["A"], "1", 1, "a", "Q", null, undefined, true])(
+    "wrong clue letter type is invalid: %j",
+    (value) => {
+      const newClues = structuredClone(validGameState.clues);
+      newClues[0][0].letter = value;
+      expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
+        false,
+      );
+    },
+  );
+
+  test.each(["ABC", ["A"], "1", 1, "a", "Q", null, undefined, true])(
+    "wrong clue displayedLetter type is invalid: %j",
+    (value) => {
+      const newClues = structuredClone(validGameState.clues);
+      newClues[0][0].displayedLetter = value;
+      expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
+        false,
+      );
+    },
+  );
+
+  test.each(["green", ["red"], "1", 1, "a", "Q", null, undefined, true])(
+    "wrong clue color type is invalid: %j",
+    (value) => {
+      const newClues = structuredClone(validGameState.clues);
+      newClues[0][0].color = value;
+      expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
+        false,
+      );
+    },
+  );
+
+  test.each(["", null, undefined, "true"])(
+    "wrong clue hintUsed type is invalid: %j",
+    (value) => {
+      const newClues = structuredClone(validGameState.clues);
+      newClues[0][0].hintUsed = value;
+      expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
+        false,
+      );
+    },
+  );
 
   test.each<[string, unknown]>([
     ["playedIndexes", [2, 4, 6]],

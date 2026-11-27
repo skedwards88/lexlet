@@ -8,6 +8,7 @@ import type {ReducerPayload} from "../logic/gameReducer";
 import type {DisplayState} from "./App";
 import type {GameState} from "../logic/gameInit";
 import type {Stats} from "../logic/statsInit";
+import {gameOverQ} from "../logic/gameOverQ";
 
 export default function Lexlet({
   setDisplay,
@@ -34,7 +35,7 @@ export default function Lexlet({
     setSwatchAnimationDestinationPosition,
   ] = React.useState<[number, number] | null>(null);
 
-  const isGameOver = gameState.clueMatches.every((i) => i);
+  const isGameOver = gameOverQ(gameState.clues);
 
   React.useEffect(() => {
     if (gameState.newPaletteIndexes.length) {
@@ -96,22 +97,14 @@ export default function Lexlet({
         dispatchGameState={dispatchGameState}
       />
       <Clues
-        clueMatches={gameState.clueMatches}
-        hints={gameState.hints}
-        clueColors={gameState.clueIndexes.map((clue) =>
-          clue.map((index) => gameState.colors[index]),
-        )}
-        clueLetters={gameState.clueIndexes.map((clue) =>
-          clue.map((index) => gameState.letters[index]),
-        )}
+        clues={gameState.clues}
         dispatchGameState={dispatchGameState}
         collectedSwatchIndexes={stats.collectedSwatchIndexes}
       />
       <CurrentWord
-        letters={gameState.playedIndexes.map(
-          (index) => gameState.letters[index],
+        playedSquares={gameState.playedIndexes.map(
+          (index) => gameState.board[index],
         )}
-        colors={gameState.playedIndexes.map((index) => gameState.colors[index])}
       />
       {gameState.lastInvalidWord != null ? (
         <div id="wordResult" className="fadeOut">
@@ -120,9 +113,7 @@ export default function Lexlet({
       ) : null}
       {isGameOver ? (
         <GameOver
-          hints={gameState.hints}
-          clueIndexes={gameState.clueIndexes}
-          colors={gameState.colors}
+          clues={gameState.clues}
           newPaletteIndexes={gameState.newPaletteIndexes}
           swatchAnimationDestinationPosition={
             swatchAnimationDestinationPosition
@@ -133,10 +124,9 @@ export default function Lexlet({
         />
       ) : (
         <Board
-          letters={gameState.letters}
-          colors={gameState.colors}
+          board={gameState.board}
           playedIndexes={gameState.playedIndexes}
-          gameOver={gameState.clueMatches.every((i) => i)}
+          gameOver={gameOverQ(gameState.clues)}
           dispatchGameState={dispatchGameState}
           collectedSwatchIndexes={stats.collectedSwatchIndexes}
         />

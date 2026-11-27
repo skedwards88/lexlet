@@ -1,6 +1,9 @@
 import seedrandom from "seedrandom";
 import {letterPool} from "./letterPool";
-import {shuffleArray} from "@skedwards88/word_logic";
+import {
+  pickRandomItemsFromArrayWithReplacement,
+  shuffleArray,
+} from "@skedwards88/word_logic";
 import {findAllWordIndexes} from "@skedwards88/word_logic";
 import {trie} from "./trie";
 import {
@@ -12,7 +15,7 @@ import {
   type Pattern,
 } from "./determinePatternPreference";
 import type {LetterQu} from "@skedwards88/word_logic";
-import type {Color} from "./gameInit";
+import type {Board, Clue, Color} from "./gameInit";
 
 function getLetters(
   gridSize: number,
@@ -45,6 +48,32 @@ function getLetters(
   return chosenLetters;
 }
 
+function getColors(
+  gridSize: number,
+  pseudoRandomGenerator: seedrandom.PRNG,
+): Color[] {
+  const colorDistribution: Color[] = ["red", "blue", "yellow"];
+
+  while (true) {
+    // Pick "random" colors
+    const colors = pickRandomItemsFromArrayWithReplacement(
+      colorDistribution,
+      gridSize * gridSize,
+      pseudoRandomGenerator,
+    );
+
+    const colorTally = tallyItems(colors);
+
+    // make sure that we have at least 4 of each color
+    if (
+      Object.values(colorTally).length >= colorDistribution.length &&
+      Object.values(colorTally).some((i) => i >= 4)
+    ) {
+      return colors;
+    }
+  }
+}
+
 function tallyItems<T extends string | number>(
   items: T[] = [],
 ): Partial<Record<T, number>> {
@@ -69,19 +98,15 @@ export function getPlayableBoard({
   easyMode: boolean;
   numClues: number;
   seed: string;
-}): [LetterQu[], Color[], number[][]] {
-  const colorDistribution: Color[] = ["red", "blue", "yellow"];
-  let foundPlayableBoard = false;
-  let letters: LetterQu[] = [];
-  let colors: Color[] = [];
+}): [Board, Clue[]] {
   let clueIndexes: number[][] = [];
 
   // Create a new seedable random number generator
   const pseudoRandomGenerator = seedrandom(seed);
 
-  while (!foundPlayableBoard) {
+  while (true) {
     // Pick a random assortment of letters and colors
-    letters = getLetters(gridSize, pseudoRandomGenerator);
+    const letters = getLetters(gridSize, pseudoRandomGenerator);
 
     // If there are more than 3 of a single letter, restart
     // (It would be more efficient to do this as we draw,
@@ -92,20 +117,7 @@ export function getPlayableBoard({
     }
 
     // make sure that we have at least 4 of each color
-    let colorTally: Partial<Record<Color, number>> = {};
-    while (
-      Object.values(colorTally).length < colorDistribution.length ||
-      Object.values(colorTally).some((i) => i < 4)
-    ) {
-      // Pick "random" colors
-      colors = letters.map(
-        () =>
-          colorDistribution[
-            Math.floor(pseudoRandomGenerator() * colorDistribution.length)
-          ],
-      );
-      colorTally = tallyItems(colors);
-    }
+    const colors = getColors(gridSize, pseudoRandomGenerator);
 
     // find all possible words
     const wordIndexes = findAllWordIndexes({
@@ -126,7 +138,9 @@ export function getPlayableBoard({
     // Consolidate data about each pattern into a dict with the patterns as the keys
     const patternData: Record<string, Pattern> = {};
     for (const currentIndexes of shuffledWordIndexes) {
-      const pattern = currentIndexes.map((index) => colors[index][0]).join("");
+      const pattern = currentIndexes
+        .map((index) => colors[index].charAt(0))
+        .join("");
       const word = currentIndexes.map((index) => letters[index]).join("");
       if (!patternData[pattern]) {
         patternData[pattern] = {
@@ -227,9 +241,32 @@ export function getPlayableBoard({
       return a.length - b.length;
     });
 
-    // stop looking
-    foundPlayableBoard = true;
-  }
+    const board = letters.map((letter, index) => {
+      const color = colors[index];
+      // should never get hit, but required for TS
+      if (color === undefined) {
+        throw new Error("letters and colors different lengths");
+      }
+      return {letter, color};
+    });
 
-  return [letters, colors, clueIndexes];
+    const clues = clueIndexes.map((innerIndexes): Clue =>
+      innerIndexes.map((clueIndex) => {
+        const boardValue = board[clueIndex];
+        // should never get hit, but required for TS
+        if (boardValue === undefined) {
+          throw new Error("Attempted to access index not in board");
+        }
+        return {
+          letter: boardValue.letter,
+          displayedLetter: "",
+          color: boardValue.color,
+          hintUsed: false,
+        };
+      }),
+    );
+
+    // stop looking if got to this point
+    return [board, clues];
+  }
 }

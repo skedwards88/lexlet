@@ -1,15 +1,12 @@
-import type {LetterQu} from "@skedwards88/word_logic";
-import type {Color} from "../logic/gameInit";
+import type {Board} from "../logic/gameInit";
 
 export default function CurrentWord({
-  letters,
-  colors,
+  playedSquares,
 }: {
-  letters: LetterQu[];
-  colors: Color[];
+  playedSquares: Board;
 }): React.JSX.Element {
-  const blocks = letters.map((letter, index) => (
-    <div key={index} className={`guessBox ${colors[index]}`}>
+  const blocks = playedSquares.map(({letter, color}, index) => (
+    <div key={index} className={`guessBox ${color}`}>
       {letter.toUpperCase()}
     </div>
   ));

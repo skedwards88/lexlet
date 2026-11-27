@@ -26,6 +26,7 @@ import {
   saveToStorage,
 } from "@skedwards88/shared-components/src/logic/safeStorage";
 import {isYYYYMMDDString} from "@skedwards88/shared-components/src/logic/validators";
+import {gameOverQ} from "../logic/gameOverQ";
 
 const displayStates = [
   "announcement",
@@ -271,7 +272,7 @@ export default function App(): React.JSX.Element {
           stats={stats}
           setStats={setStats}
           isDaily
-          dailyIsSolved={dailyGameState.clueMatches.every((i) => i)}
+          dailyIsSolved={gameOverQ(dailyGameState.clues)}
         />
       );
 
@@ -315,7 +316,7 @@ export default function App(): React.JSX.Element {
           stats={stats}
           setStats={setStats}
           isDaily={false}
-          dailyIsSolved={dailyGameState.clueMatches.every((i) => i)}
+          dailyIsSolved={gameOverQ(dailyGameState.clues)}
         />
       );
 

@@ -44,11 +44,11 @@ describe("savedStatsValidQ", () => {
   });
 
   test.each<[string, unknown]>([
-    ["collectedSwatchIndexes", "not an array"],
-    ["collectedSwatchIndexes", [1, "2", 3]],
-    ["collectedSwatchIndexes", [1, 2.2, 3]],
-    ["collectedSwatchIndexes", [1, -2, 3]],
-    ["collectedSwatchIndexes", [1, NaN]],
+    ["collectedColors", "red"],
+    ["collectedColors", ["blue", "red"]],
+    ["collectedColors", [["green", "red"]]],
+    ["collectedColors", [[null, "red"]]],
+    ["collectedColors", [[undefined, "red"]]],
     ["streak", "3"],
     ["streak", -3],
     ["streak", 3.3],
@@ -76,7 +76,13 @@ describe("savedStatsValidQ", () => {
   });
 
   test.each<[string, unknown]>([
-    ["collectedSwatchIndexes", [2, 4, 6]],
+    [
+      "collectedColors",
+      [
+        ["red", "yellow", "red"],
+        ["red", "red", "blue", "blue"],
+      ],
+    ],
     ["streak", 4],
     ["maxStreak", 4],
   ])("non-initial valid values are valid: %s - %j", (key, value) => {

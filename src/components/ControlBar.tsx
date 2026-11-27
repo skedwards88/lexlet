@@ -1,31 +1,31 @@
 import {calculateMixedColor} from "./Clues";
-import {palette} from "./palette";
 import {isRunningStandalone} from "@skedwards88/shared-components/src/logic/isRunningStandalone";
 import Share from "@skedwards88/shared-components/src/components/Share";
 import {useMetadataContext} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
 import type {ReducerPayload} from "../logic/gameReducer";
 import type {DisplayState} from "./App";
 import type {CSSPropertiesWithVars} from "../CSSPropertiesWithVars";
+import type {Color} from "../logic/gameInit";
 
 export default function ControlBar({
   setDisplay,
   swatchAnimationDestinationRef,
-  newPaletteIndexes,
+  newPaletteColors,
   isDaily,
   dailyIsSolved,
   dispatchGameState,
 }: {
   setDisplay: React.Dispatch<React.SetStateAction<DisplayState>>;
   swatchAnimationDestinationRef: React.RefObject<HTMLButtonElement | null>;
-  newPaletteIndexes: number[];
+  newPaletteColors: Color[][];
   isDaily: boolean;
   dailyIsSolved: boolean;
   dispatchGameState: React.Dispatch<ReducerPayload>;
 }): React.JSX.Element {
   const {userId, sessionId} = useMetadataContext();
 
-  const flashColors = newPaletteIndexes.map((newIndex) =>
-    calculateMixedColor(palette[newIndex]),
+  const flashColors = newPaletteColors.map((newColor) =>
+    calculateMixedColor(newColor),
   );
 
   return (

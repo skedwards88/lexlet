@@ -1,11 +1,10 @@
 import React from "react";
 import {calculateMixedColor} from "./Clues";
-import {palette} from "./palette";
 import {Countdown} from "./Countdown";
 import Share from "@skedwards88/shared-components/src/components/Share";
 import {useMetadataContext} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
 import type {ReducerPayload} from "../logic/gameReducer";
-import type {Clue} from "../logic/gameInit";
+import type {Clue, Color} from "../logic/gameInit";
 
 function resultToIcon(clues: Clue[]): string {
   const boxTranslation = {
@@ -30,10 +29,10 @@ function resultToIcon(clues: Clue[]): string {
 }
 
 function NewSwatches({
-  newPaletteIndexes,
+  newPaletteColors,
   swatchAnimationDestinationPosition,
 }: {
-  newPaletteIndexes: number[];
+  newPaletteColors: Color[][];
   swatchAnimationDestinationPosition: [number, number] | null;
 }): React.JSX.Element | null {
   const swatchAnimatedRefs = [
@@ -69,23 +68,23 @@ function NewSwatches({
     setSwatchAnimationDistances(distances);
   }, [swatchAnimationDestinationPosition]); // Can ignore the warning about needing to include refs in the dep array
 
-  if (!newPaletteIndexes.length) {
+  if (!newPaletteColors.length) {
     return null;
   }
 
   return (
     <div>
-      <p>{`${String(newPaletteIndexes.length)} new color${
-        newPaletteIndexes.length === 1 ? "" : "s"
+      <p>{`${String(newPaletteColors.length)} new color${
+        newPaletteColors.length === 1 ? "" : "s"
       } discovered!`}</p>
       <div id="swatches">
-        {newPaletteIndexes.map((swatchIndex, index) => (
+        {newPaletteColors.map((newColor, index) => (
           <div
             className="swatch"
             ref={swatchAnimatedRefs[index]}
-            key={swatchIndex}
+            key={String(newColor)}
             style={{
-              backgroundColor: calculateMixedColor(palette[swatchIndex]),
+              backgroundColor: calculateMixedColor(newColor),
               ...(swatchAnimationDistances[index]?.length && {
                 "--distanceX": `${String(swatchAnimationDistances[index][0])}px`,
                 "--distanceY": `${String(swatchAnimationDistances[index][1])}px`,
@@ -101,14 +100,14 @@ function NewSwatches({
 
 export default function GameOver({
   clues,
-  newPaletteIndexes,
+  newPaletteColors,
   swatchAnimationDestinationPosition,
   dispatchGameState,
   seed,
   isDaily,
 }: {
   clues: Clue[];
-  newPaletteIndexes: number[];
+  newPaletteColors: Color[][];
   swatchAnimationDestinationPosition: [number, number] | null;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   seed: string;
@@ -148,7 +147,7 @@ export default function GameOver({
         )}
       </div>
       <NewSwatches
-        newPaletteIndexes={newPaletteIndexes}
+        newPaletteColors={newPaletteColors}
         swatchAnimationDestinationPosition={swatchAnimationDestinationPosition}
       />
     </div>

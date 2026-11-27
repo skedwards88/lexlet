@@ -72,11 +72,11 @@ describe("savedStateValidQ", () => {
     ["isResumedFromSave", "true"],
     ["isResumedFromSave", undefined],
     ["isResumedFromSave", null],
-    ["newPaletteIndexes", "not an array"],
-    ["newPaletteIndexes", [1, "2", 3]],
-    ["newPaletteIndexes", [1, -2, 3]],
-    ["newPaletteIndexes", [1, 2.2, 3]],
-    ["newPaletteIndexes", [1, NaN]],
+    ["newPaletteColors", "red"],
+    ["newPaletteColors", ["blue", "red"]],
+    ["newPaletteColors", [["green", "red"]]],
+    ["newPaletteColors", [[null, "red"]]],
+    ["newPaletteColors", [[undefined, "red"]]],
   ])("wrong type is invalid: %s - %j", (key, value) => {
     expect(savedStateValidQ({...validGameState, [key]: value})).toBe(false);
   });
@@ -149,7 +149,13 @@ describe("savedStateValidQ", () => {
 
   test.each<[string, unknown]>([
     ["playedIndexes", [2, 4, 6]],
-    ["newPaletteIndexes", [2, 4, 6]],
+    [
+      "newPaletteColors",
+      [
+        ["red", "yellow", "red"],
+        ["red", "red", "blue", "blue"],
+      ],
+    ],
     ["lastInvalidWord", "test"],
     ["isDaily", true],
   ])("non-initial valid values are valid: %s - %j", (key, value) => {

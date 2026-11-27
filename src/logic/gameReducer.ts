@@ -1,9 +1,10 @@
 import {isKnown} from "@skedwards88/word_logic";
 import {checkIfNeighbors} from "@skedwards88/word_logic";
 import {arraysMatchQ} from "@skedwards88/word_logic";
+import type {Color} from "./gameInit";
 import {gameInit, type GameState} from "./gameInit";
 import {trie} from "./trie";
-import {getNewPaletteIndexes} from "./getNewPaletteIndexes";
+import {getNewColorsFound} from "./getNewColorsFound";
 import {gameOverQ} from "./gameOverQ";
 
 export type ReducerPayload =
@@ -23,11 +24,11 @@ export type ReducerPayload =
       action: "hint";
       clueIndex: number;
       boxIndex: number;
-      collectedSwatchIndexes: number[];
+      collectedColors: Color[][];
     }
   | {
       action: "endWord";
-      collectedSwatchIndexes: number[];
+      collectedColors: Color[][];
     }
   | {
       action: "newGame";
@@ -70,15 +71,15 @@ export function gameReducer(
         };
       }
 
-      const newPaletteIndexes = getNewPaletteIndexes({
-        previouslyCollectedIndexes: payload.collectedSwatchIndexes,
+      const newPaletteColors = getNewColorsFound({
+        previouslyCollectedColors: payload.collectedColors,
         clues: currentGameState.clues,
       });
 
       return {
         ...currentGameState,
         clues: newClues,
-        newPaletteIndexes,
+        newPaletteColors,
       };
     }
     case "addLetter": {
@@ -217,8 +218,8 @@ export function gameReducer(
         };
       }
 
-      const newIndexes = getNewPaletteIndexes({
-        previouslyCollectedIndexes: payload.collectedSwatchIndexes,
+      const newPaletteColors = getNewColorsFound({
+        previouslyCollectedColors: payload.collectedColors,
         clues: newClues,
       });
 
@@ -228,7 +229,7 @@ export function gameReducer(
         clues: newClues,
         wordInProgress: false,
         lastInvalidWord: null,
-        newPaletteIndexes: newIndexes,
+        newPaletteColors,
       };
     }
     case "newGame": {

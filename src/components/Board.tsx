@@ -9,14 +9,14 @@ function Letter({
   letterAvailability,
   index,
   dispatchGameState,
-  collectedSwatchIndexes,
+  collectedColors,
 }: {
   letter: LetterQu;
   color: Color;
   letterAvailability: boolean;
   index: number;
   dispatchGameState: React.Dispatch<ReducerPayload>;
-  collectedSwatchIndexes: number[];
+  collectedColors: Color[][];
 }): React.JSX.Element {
   const letterRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -70,7 +70,7 @@ function Letter({
 
     dispatchGameState({
       action: "endWord",
-      collectedSwatchIndexes,
+      collectedColors,
     });
   }
 
@@ -99,13 +99,13 @@ export default function Board({
   playedIndexes,
   gameOver,
   dispatchGameState,
-  collectedSwatchIndexes,
+  collectedColors,
 }: {
   board: Board;
   playedIndexes: number[];
   gameOver: boolean;
   dispatchGameState: React.Dispatch<ReducerPayload>;
-  collectedSwatchIndexes: number[];
+  collectedColors: Color[][];
 }): React.JSX.Element {
   const letters = board.map(({letter, color}, index) => (
     <Letter
@@ -115,7 +115,7 @@ export default function Board({
       index={index}
       dispatchGameState={dispatchGameState}
       key={`${index}${letter}${color}`}
-      collectedSwatchIndexes={collectedSwatchIndexes}
+      collectedColors={collectedColors}
     />
   ));
 

@@ -88,12 +88,12 @@ function Clue({
   clue,
   dispatchGameState,
   clueIndex,
-  collectedSwatchIndexes,
+  collectedColors,
 }: {
   clue: Clue;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   clueIndex: number;
-  collectedSwatchIndexes: number[];
+  collectedColors: Color[][];
 }): React.JSX.Element {
   const clueSolved = clue.every(({displayedLetter}) => displayedLetter !== "");
   const boxes = clue.map(({color, displayedLetter}, index) => (
@@ -110,7 +110,7 @@ function Clue({
           action: "hint",
           clueIndex,
           boxIndex: index,
-          collectedSwatchIndexes,
+          collectedColors,
         });
       }}
     >
@@ -124,11 +124,11 @@ function Clue({
 export default function Clues({
   clues,
   dispatchGameState,
-  collectedSwatchIndexes,
+  collectedColors,
 }: {
   clues: Clue[];
   dispatchGameState: React.Dispatch<ReducerPayload>;
-  collectedSwatchIndexes: number[];
+  collectedColors: Color[][];
 }): React.JSX.Element {
   const clueDisplays = clues.map((clue, index) => (
     <Clue
@@ -136,7 +136,7 @@ export default function Clues({
       key={`${index}${JSON.stringify(clue.map(({color}) => color))}`}
       dispatchGameState={dispatchGameState}
       clueIndex={index}
-      collectedSwatchIndexes={collectedSwatchIndexes}
+      collectedColors={collectedColors}
     />
   ));
 

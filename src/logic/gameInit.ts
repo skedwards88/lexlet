@@ -31,7 +31,7 @@ export type GameState = {
   clues: Clue[];
   playedIndexes: number[];
   lastInvalidWord: string | null;
-  newPaletteIndexes: number[];
+  newPaletteColors: Color[][];
   difficultyLevel: number;
   isDaily: boolean;
   isResumedFromSave: boolean;
@@ -84,7 +84,6 @@ export function gameInit({
   ) {
     return {
       ...savedState,
-      newPaletteIndexes: savedState.newPaletteIndexes,
       isResumedFromSave: true,
     };
   }
@@ -116,7 +115,7 @@ export function gameInit({
     clues,
     playedIndexes: [],
     lastInvalidWord: null,
-    newPaletteIndexes: [],
+    newPaletteColors: [],
     difficultyLevel: resolvedDifficultyLevel,
     isDaily,
     isResumedFromSave: false,

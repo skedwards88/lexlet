@@ -3,6 +3,7 @@ import {colors, type Color, type GameState} from "./gameInit";
 import type {Validators} from "@skedwards88/shared-components/src/logic/validators";
 import {
   isArrayOf,
+  isArrayOfArrayOf,
   isBoolean,
   isNonNegativeInteger,
   validateObject,
@@ -10,7 +11,7 @@ import {
 import type {LetterQu} from "@skedwards88/word_logic";
 import {isLetterQu} from "@skedwards88/word_logic";
 
-function isColor(input: unknown): input is Color {
+export function isColor(input: unknown): input is Color {
   return (colors as readonly unknown[]).includes(input);
 }
 
@@ -30,7 +31,7 @@ const gameStateValidators: Validators<GameState> = {
     input === null || typeof input === "string",
   difficultyLevel: isNonNegativeInteger,
   playedIndexes: (input) => isArrayOf(input, isNonNegativeInteger, true),
-  newPaletteIndexes: (input) => isArrayOf(input, isNonNegativeInteger, true),
+  newPaletteColors: (input) => isArrayOfArrayOf(input, isColor, true),
 };
 
 const boardBoxValidators: Validators<Board[number]> = {

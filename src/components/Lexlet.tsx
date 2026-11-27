@@ -38,18 +38,18 @@ export default function Lexlet({
   const isGameOver = gameOverQ(gameState.clues);
 
   React.useEffect(() => {
-    if (gameState.newPaletteIndexes.length) {
+    if (gameState.newPaletteColors.length) {
       setStats((previousStats) => ({
         ...previousStats,
-        collectedSwatchIndexes: Array.from(
+        collectedColors: Array.from(
           new Set([
-            ...previousStats.collectedSwatchIndexes,
-            ...gameState.newPaletteIndexes,
+            ...previousStats.collectedColors,
+            ...gameState.newPaletteColors,
           ]),
         ),
       }));
     }
-  }, [gameState.newPaletteIndexes, setStats]);
+  }, [gameState.newPaletteColors, setStats]);
 
   React.useEffect(() => {
     if (!isGameOver) {
@@ -84,13 +84,13 @@ export default function Lexlet({
 
         dispatchGameState({
           action: "endWord",
-          collectedSwatchIndexes: stats.collectedSwatchIndexes,
+          collectedColors: stats.collectedColors,
         });
       }}
     >
       <ControlBar
         swatchAnimationDestinationRef={swatchAnimationDestinationRef}
-        newPaletteIndexes={gameState.newPaletteIndexes}
+        newPaletteColors={gameState.newPaletteColors}
         setDisplay={setDisplay}
         isDaily={isDaily}
         dailyIsSolved={dailyIsSolved}
@@ -99,7 +99,7 @@ export default function Lexlet({
       <Clues
         clues={gameState.clues}
         dispatchGameState={dispatchGameState}
-        collectedSwatchIndexes={stats.collectedSwatchIndexes}
+        collectedColors={stats.collectedColors}
       />
       <CurrentWord
         playedSquares={gameState.playedIndexes.map(
@@ -114,7 +114,7 @@ export default function Lexlet({
       {isGameOver ? (
         <GameOver
           clues={gameState.clues}
-          newPaletteIndexes={gameState.newPaletteIndexes}
+          newPaletteColors={gameState.newPaletteColors}
           swatchAnimationDestinationPosition={
             swatchAnimationDestinationPosition
           }
@@ -128,7 +128,7 @@ export default function Lexlet({
           playedIndexes={gameState.playedIndexes}
           gameOver={gameOverQ(gameState.clues)}
           dispatchGameState={dispatchGameState}
-          collectedSwatchIndexes={stats.collectedSwatchIndexes}
+          collectedColors={stats.collectedColors}
         />
       )}
     </div>

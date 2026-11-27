@@ -1,4 +1,5 @@
 import type {CSSPropertiesWithVars} from "../CSSPropertiesWithVars";
+import {colorsIdenticalQ} from "../logic/colorsIdenticalQ";
 import type {Stats} from "../logic/statsInit";
 import type {DisplayState} from "./App";
 import {calculateMixedColor} from "./Clues";
@@ -47,27 +48,29 @@ export default function Stats({
   stats: Stats;
   setDisplay: React.Dispatch<React.SetStateAction<DisplayState>>;
 }): React.JSX.Element {
-  const maxPulseOrder = stats.collectedSwatchIndexes.length;
+  const numColorsCollected = stats.collectedColors.length;
 
-  const swatches = palette.map((colors, index) => {
-    const isColored = stats.collectedSwatchIndexes.includes(index);
+  const swatches = palette.map((colors) => {
+    const isColored = stats.collectedColors.some((collectedColor) =>
+      colorsIdenticalQ(collectedColor, colors),
+    );
 
     return isColored ? (
       <Swatch
         color={calculateMixedColor(colors)}
         // Doing pulseOrder like this to give the possibility of having multiple swatches pulse at the same time.
         // The animation is fast enough that the pause if that happens still looks cohesive.
-        pulseOrder={pickRandomIntBetween(1, maxPulseOrder)}
-        key={JSON.stringify(colors)}
+        pulseOrder={pickRandomIntBetween(1, numColorsCollected)}
+        key={String(colors)}
       />
     ) : (
-      <div className="swatch empty" key={index} />
+      <div className="swatch empty" key={String(colors)} />
     );
   });
 
   return (
     <div className="App stats">
-      <p>{`Collected ${String(stats.collectedSwatchIndexes.length)} of ${String(palette.length)} colors`}</p>
+      <p>{`Collected ${String(numColorsCollected)} of ${String(palette.length)} colors`}</p>
       <div id="palette">{swatches}</div>
       <div id="numbers">
         <StatsNumber number={stats.streak} text="daily streak" />

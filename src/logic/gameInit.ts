@@ -5,6 +5,7 @@ import {getDifficultyLevelForDay} from "@skedwards88/shared-components/src/logic
 import type {LetterQu} from "@skedwards88/word_logic";
 import {getFromStorage} from "@skedwards88/shared-components/src/logic/safeStorage";
 import {savedStateValidQ} from "./savedStateValidQ";
+import {getWordLengthsForLevel} from "./getWordLengthsForLevel";
 
 export const SAVED_STATE_KEY = "lexletGameSavedState";
 export const SAVED_DAILY_STATE_KEY = "lexletDailySavedState";
@@ -37,20 +38,6 @@ export type GameState = {
   isResumedFromSave: boolean;
   wordInProgress: boolean;
 };
-
-function getWordLengthsForLevel(level: number): number[] {
-  const wordLengths = [
-    [4, 4],
-    [4, 5],
-    [4, 6],
-    [5, 6],
-    [5, 6],
-    [6, 6],
-    [6, 7],
-  ];
-
-  return wordLengths[level - 1];
-}
 
 export function gameInit({
   difficultyLevel,

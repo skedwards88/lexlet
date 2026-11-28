@@ -30,13 +30,19 @@ const gameStateValidators: Validators<GameState> = {
   lastInvalidWord: (input): input is string | null =>
     input === null || typeof input === "string",
   difficultyLevel: isNonNegativeInteger,
-  playedIndexes: (input) => isArrayOf(input, isNonNegativeInteger, true),
+  playedSquares: (input) => isArrayOf(input, playedSquareValidQ, true),
   newPaletteColors: (input) => isArrayOfArrayOf(input, isColor, true),
 };
 
 const boardBoxValidators: Validators<Board[number]> = {
   letter: isLetterQu,
   color: isColor,
+};
+
+const playedSquareValidators: Validators<GameState["playedSquares"][number]> = {
+  letter: isLetterQu,
+  color: isColor,
+  index: isNonNegativeInteger,
 };
 
 const clueBoxValidators: Validators<Clue[number]> = {
@@ -51,6 +57,14 @@ function boardBoxValidQ(input: unknown): input is {
   color: Color;
 } {
   return validateObject(input, boardBoxValidators);
+}
+
+function playedSquareValidQ(input: unknown): input is {
+  letter: LetterQu;
+  color: Color;
+  index: number;
+} {
+  return validateObject(input, playedSquareValidators);
 }
 
 function clueValidQ(input: unknown): input is Clue {

@@ -41,7 +41,7 @@ function Letter({
     event.currentTarget.releasePointerCapture(event.pointerId);
     dispatchGameState({
       action: "startWord",
-      letterIndex: index,
+      playedSquare: {index, letter, color},
     });
   }
 
@@ -54,13 +54,13 @@ function Letter({
     if (!letterAvailability) {
       dispatchGameState({
         action: "removeLetter",
-        letterIndex: index,
+        playedSquare: {index, letter, color},
       });
     } else {
       // Add the letter to the list of letters
       dispatchGameState({
         action: "addLetter",
-        letterIndex: index,
+        playedSquare: {index, letter, color},
       });
     }
   }

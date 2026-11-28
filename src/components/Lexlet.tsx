@@ -101,11 +101,7 @@ export default function Lexlet({
         dispatchGameState={dispatchGameState}
         collectedColors={stats.collectedColors}
       />
-      <CurrentWord
-        playedSquares={gameState.playedIndexes.map(
-          (index) => gameState.board[index],
-        )}
-      />
+      <CurrentWord playedSquares={gameState.playedSquares} />
       {gameState.lastInvalidWord != null ? (
         <div id="wordResult" className="fadeOut">
           Unknown word
@@ -125,7 +121,7 @@ export default function Lexlet({
       ) : (
         <Board
           board={gameState.board}
-          playedIndexes={gameState.playedIndexes}
+          playedIndexes={gameState.playedSquares.map(({index}) => index)}
           gameOver={gameOverQ(gameState.clues)}
           dispatchGameState={dispatchGameState}
           collectedColors={stats.collectedColors}

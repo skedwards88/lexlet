@@ -10,15 +10,15 @@ import {gameOverQ} from "./gameOverQ";
 export type ReducerPayload =
   | {
       action: "startWord";
-      letterIndex: number;
+      playedSquare: GameState["playedSquares"][number];
     }
   | {
       action: "addLetter";
-      letterIndex: number;
+      playedSquare: GameState["playedSquares"][number];
     }
   | {
       action: "removeLetter";
-      letterIndex: number;
+      playedSquare: GameState["playedSquares"][number];
     }
   | {
       action: "hint";
@@ -45,7 +45,7 @@ export function gameReducer(
       return {
         ...currentGameState,
         wordInProgress: true,
-        playedIndexes: [payload.letterIndex],
+        playedSquares: [payload.playedSquare],
         lastInvalidWord: null,
       };
     }
@@ -93,27 +93,35 @@ export function gameReducer(
         return currentGameState;
       }
       // Don't add the letter if it isn't neighboring the current sequence
+      const previousIndex =
+        currentGameState.playedSquares[
+          currentGameState.playedSquares.length - 1
+        ]?.index;
+
+      // Shouldn't get hit but is required for TS
+      if (previousIndex === undefined) {
+        return currentGameState;
+      }
+
       const isNeighboring = checkIfNeighbors({
-        indexA:
-          currentGameState.playedIndexes[
-            currentGameState.playedIndexes.length - 1
-          ],
-        indexB: payload.letterIndex,
+        indexA: previousIndex,
+        indexB: payload.playedSquare.index,
         numColumns: Math.sqrt(currentGameState.board.length),
         numRows: Math.sqrt(currentGameState.board.length),
       });
+
       if (!isNeighboring) {
         return currentGameState;
       }
 
-      const newPlayedIndexes = [
-        ...currentGameState.playedIndexes,
-        payload.letterIndex,
+      const newPlayedSquares = [
+        ...currentGameState.playedSquares,
+        payload.playedSquare,
       ];
 
       return {
         ...currentGameState,
-        playedIndexes: newPlayedIndexes,
+        playedSquares: newPlayedSquares,
       };
     }
     case "removeLetter": {
@@ -121,31 +129,32 @@ export function gameReducer(
         return currentGameState;
       }
       // Don't remove a letter if the player didn't go back to the letter before the last letter
-      let newPlayedIndexes = [...currentGameState.playedIndexes];
-      const lastIndexPlayed = newPlayedIndexes[newPlayedIndexes.length - 2];
-      if (lastIndexPlayed !== payload.letterIndex) {
+      let newPlayedSquares = [...currentGameState.playedSquares];
+      const lastIndexPlayed =
+        newPlayedSquares[newPlayedSquares.length - 2]?.index;
+      if (lastIndexPlayed !== payload.playedSquare.index) {
         return currentGameState;
       }
 
-      newPlayedIndexes = currentGameState.playedIndexes.slice(
+      newPlayedSquares = currentGameState.playedSquares.slice(
         0,
-        newPlayedIndexes.length - 1,
+        newPlayedSquares.length - 1,
       );
 
       return {
         ...currentGameState,
-        playedIndexes: newPlayedIndexes,
+        playedSquares: newPlayedSquares,
       };
     }
     case "endWord": {
       // Since we end the word on board up or on app up (in case the user swipes off the board), we can end up calling this case twice.
       // Return early if we no longer have a word in progress.
-      if (!currentGameState.playedIndexes.length) {
+      if (!currentGameState.playedSquares.length) {
         return currentGameState;
       }
 
-      const word = currentGameState.playedIndexes
-        .map((index) => currentGameState.board[index].letter)
+      const word = currentGameState.playedSquares
+        .map(({letter}) => letter)
         .join("")
         .toUpperCase();
 
@@ -166,7 +175,7 @@ export function gameReducer(
       if (!isWord && !matchesSolution) {
         return {
           ...currentGameState,
-          playedIndexes: [],
+          playedSquares: [],
           wordInProgress: false,
           // store the word in the state so we can log it in the analytics to see if the dictionary should be updated
           lastInvalidWord: word.length > 3 ? word : null,
@@ -177,8 +186,8 @@ export function gameReducer(
 
       // check if the word matches a pattern
       let foundPatternMatch = false;
-      const currentColors = currentGameState.playedIndexes.map(
-        (index) => currentGameState.board[index].color,
+      const currentColors = currentGameState.playedSquares.map(
+        ({color}) => color,
       );
       for (const clue of newClues) {
         // go to the next iteration if we already have a match for the clue
@@ -206,7 +215,7 @@ export function gameReducer(
       if (!foundPatternMatch) {
         return {
           ...currentGameState,
-          playedIndexes: [],
+          playedSquares: [],
           wordInProgress: false,
           lastInvalidWord: null,
         };
@@ -217,7 +226,7 @@ export function gameReducer(
       if (!gameIsComplete) {
         return {
           ...currentGameState,
-          playedIndexes: [],
+          playedSquares: [],
           clues: newClues,
           wordInProgress: false,
           lastInvalidWord: null,
@@ -231,7 +240,7 @@ export function gameReducer(
 
       return {
         ...currentGameState,
-        playedIndexes: [],
+        playedSquares: [],
         clues: newClues,
         wordInProgress: false,
         lastInvalidWord: null,

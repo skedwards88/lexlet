@@ -30,7 +30,11 @@ export type GameState = {
   seed: string;
   board: Board;
   clues: Clue[];
-  playedIndexes: number[];
+  playedSquares: {
+    letter: LetterQu;
+    color: Color;
+    index: number;
+  }[];
   lastInvalidWord: string | null;
   newPaletteColors: Color[][];
   difficultyLevel: number;
@@ -100,7 +104,7 @@ export function gameInit({
     seed: resolvedSeed,
     board,
     clues,
-    playedIndexes: [],
+    playedSquares: [],
     lastInvalidWord: null,
     newPaletteColors: [],
     difficultyLevel: resolvedDifficultyLevel,

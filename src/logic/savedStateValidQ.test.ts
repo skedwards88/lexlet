@@ -61,11 +61,22 @@ describe("savedStateValidQ", () => {
     ["difficultyLevel", undefined],
     ["lastInvalidWord", 5],
     ["lastInvalidWord", undefined],
-    ["playedIndexes", "not an array"],
-    ["playedIndexes", [1, "2", 3]],
-    ["playedIndexes", [1, 2.2, 3]],
-    ["playedIndexes", [1, -2, 3]],
-    ["playedIndexes", [1, NaN]],
+    ["playedSquares", [{index: -5, color: "red", letter: "R"}]],
+    ["playedSquares", [{index: 5.2, color: "red", letter: "R"}]],
+    ["playedSquares", [{index: "5", color: "red", letter: "R"}]],
+    ["playedSquares", [{index: NaN, color: "red", letter: "R"}]],
+    ["playedSquares", [{index: null, color: "red", letter: "R"}]],
+    ["playedSquares", [{index: undefined, color: "red", letter: "R"}]],
+    ["playedSquares", [{index: [5], color: "red", letter: "R"}]],
+    ["playedSquares", [{index: 5, color: "green", letter: "R"}]],
+    ["playedSquares", [{index: 5, color: ["red"], letter: "R"}]],
+    ["playedSquares", [{index: 5, color: "red", letter: "Q"}]],
+    ["playedSquares", [{index: 5, color: "red", letter: "a"}]],
+    ["playedSquares", [{index: 5, color: "red", letter: "1"}]],
+    ["playedSquares", [{index: 5, color: "red", letter: 1}]],
+    ["playedSquares", [{index: 5, color: "red", letter: ["R"]}]],
+    ["playedSquares", [{index: 5, color: "red", letter: "AB"}]],
+    ["playedSquares", {index: 5, color: "red", letter: "R"}],
     ["wordInProgress", "true"],
     ["wordInProgress", undefined],
     ["wordInProgress", null],
@@ -148,7 +159,14 @@ describe("savedStateValidQ", () => {
   );
 
   test.each<[string, unknown]>([
-    ["playedIndexes", [2, 4, 6]],
+    ["playedSquares", [{index: 5, color: "red", letter: "R"}]],
+    [
+      "playedSquares",
+      [
+        {index: 5, color: "red", letter: "R"},
+        {index: 5, color: "yellow", letter: "Qu"},
+      ],
+    ],
     [
       "newPaletteColors",
       [

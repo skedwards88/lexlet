@@ -66,6 +66,12 @@ export function calculateMixedColor(colors: Color[]): string {
 
   for (const color of colors) {
     const [red, yellow, blue] = rybLookup[color];
+
+    // Should never get hit but is required for TS
+    if (red === undefined || yellow === undefined || blue === undefined) {
+      throw new Error("color not found");
+    }
+
     redSum += red;
     yellowSum += yellow;
     blueSum += blue;

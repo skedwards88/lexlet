@@ -1,4 +1,5 @@
-import type {GameState} from "./gameInit";
+import type {LetterQu} from "@skedwards88/word_logic";
+import type {Color, GameState} from "./gameInit";
 import {gameInit} from "./gameInit";
 import {savedStateValidQ} from "./savedStateValidQ";
 
@@ -96,7 +97,14 @@ describe("savedStateValidQ", () => {
     "wrong board letter type is invalid: %j",
     (value) => {
       const newBoard = structuredClone(validGameState.board);
-      newBoard[1].letter = value;
+      const square = newBoard[1];
+
+      if (square === undefined) {
+        throw new Error("test fixture missing expected element");
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      square.letter = value as unknown as LetterQu;
       expect(savedStateValidQ({...validGameState, board: newBoard})).toBe(
         false,
       );
@@ -107,7 +115,14 @@ describe("savedStateValidQ", () => {
     "wrong board color type is invalid: %j",
     (value) => {
       const newBoard = structuredClone(validGameState.board);
-      newBoard[1].color = value;
+      const square = newBoard[1];
+
+      if (square === undefined) {
+        throw new Error("test fixture missing expected element");
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      square.color = value as unknown as Color;
       expect(savedStateValidQ({...validGameState, board: newBoard})).toBe(
         false,
       );
@@ -118,7 +133,15 @@ describe("savedStateValidQ", () => {
     "wrong clue letter type is invalid: %j",
     (value) => {
       const newClues = structuredClone(validGameState.clues);
-      newClues[0][0].letter = value;
+
+      const newClueSquare = newClues[0]?.[0];
+
+      if (newClueSquare === undefined) {
+        throw new Error("test fixture missing expected element");
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      newClueSquare.letter = value as unknown as LetterQu;
       expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
         false,
       );
@@ -129,7 +152,15 @@ describe("savedStateValidQ", () => {
     "wrong clue displayedLetter type is invalid: %j",
     (value) => {
       const newClues = structuredClone(validGameState.clues);
-      newClues[0][0].displayedLetter = value;
+
+      const newClueSquare = newClues[0]?.[0];
+
+      if (newClueSquare === undefined) {
+        throw new Error("test fixture missing expected element");
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      newClueSquare.displayedLetter = value as unknown as LetterQu;
       expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
         false,
       );
@@ -140,7 +171,15 @@ describe("savedStateValidQ", () => {
     "wrong clue color type is invalid: %j",
     (value) => {
       const newClues = structuredClone(validGameState.clues);
-      newClues[0][0].color = value;
+
+      const newClueSquare = newClues[0]?.[0];
+
+      if (newClueSquare === undefined) {
+        throw new Error("test fixture missing expected element");
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      newClueSquare.color = value as unknown as Color;
       expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
         false,
       );
@@ -151,7 +190,15 @@ describe("savedStateValidQ", () => {
     "wrong clue hintUsed type is invalid: %j",
     (value) => {
       const newClues = structuredClone(validGameState.clues);
-      newClues[0][0].hintUsed = value;
+
+      const newClueSquare = newClues[0]?.[0];
+
+      if (newClueSquare === undefined) {
+        throw new Error("test fixture missing expected element");
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      newClueSquare.hintUsed = value as unknown as boolean;
       expect(savedStateValidQ({...validGameState, clues: newClues})).toBe(
         false,
       );

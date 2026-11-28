@@ -201,7 +201,14 @@ export function gameReducer(
           // If we found a match, indicate that the match is found
           // And also replace the clue letters with the found word
           clue.forEach((square, index) => {
-            square.displayedLetter = word[index];
+            const newLetter = currentGameState.playedSquares[index]?.letter;
+
+            // This shouldn't get hit but is required for TS
+            if (newLetter === undefined) {
+              throw new Error("clue and played are different lengths");
+            }
+
+            square.displayedLetter = newLetter;
           });
 
           foundPatternMatch = true;

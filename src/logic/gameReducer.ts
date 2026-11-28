@@ -52,12 +52,18 @@ export function gameReducer(
     case "hint": {
       const {clueIndex, boxIndex} = payload;
 
-      // If we already gave a hint for that location, return early
-      if (currentGameState.clues[clueIndex][boxIndex].hintUsed) {
+      const newClues = structuredClone(currentGameState.clues);
+
+      // This should never get hit but is required for TS
+      if (newClues[clueIndex]?.[boxIndex] === undefined) {
         return currentGameState;
       }
 
-      const newClues = structuredClone(currentGameState.clues);
+      // If we already gave a hint for that location, return early
+      if (newClues[clueIndex][boxIndex].hintUsed) {
+        return currentGameState;
+      }
+
       newClues[clueIndex][boxIndex].hintUsed = true;
       newClues[clueIndex][boxIndex].displayedLetter =
         newClues[clueIndex][boxIndex].letter;

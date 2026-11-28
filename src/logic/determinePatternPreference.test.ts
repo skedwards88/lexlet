@@ -101,4 +101,10 @@ describe("determinePatternPreference", () => {
       "pattern6",
     ]);
   });
+
+  test("errors on missing pattern", () => {
+    expect(() =>
+      determinePatternPreference("pattern6", "patternUnknown", patternData),
+    ).toThrow("pattern missing from lookup");
+  });
 });

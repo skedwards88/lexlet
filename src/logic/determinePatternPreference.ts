@@ -10,6 +10,13 @@ export function determinePatternPreference(
   patternB: string,
   patternData: Record<string, Pattern>,
 ): 1 | -1 {
+  if (
+    patternData[patternA] === undefined ||
+    patternData[patternB] === undefined
+  ) {
+    throw new Error("pattern missing from lookup");
+  }
+
   // prefer lower sum similarity score
   if (
     patternData[patternA].sumSimilarityScore <
@@ -49,8 +56,8 @@ export function determinePatternPreference(
 
   // then prefer the shorter pattern
   if (
-    patternData[patternA].indexes[0].length <
-    patternData[patternB].indexes[0].length
+    (patternData[patternA].indexes[0]?.length ?? 0) <
+    (patternData[patternB].indexes[0]?.length ?? 0)
   ) {
     return -1;
   }

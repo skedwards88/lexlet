@@ -200,8 +200,8 @@ export function gameReducer(
         if (arraysMatchQ(currentColors, comparisonColors)) {
           // If we found a match, indicate that the match is found
           // And also replace the clue letters with the found word
-          clue.forEach((box, index) => {
-            box.displayedLetter = word[index];
+          clue.forEach((square, index) => {
+            square.displayedLetter = word[index];
           });
 
           foundPatternMatch = true;

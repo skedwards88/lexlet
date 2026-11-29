@@ -6,35 +6,75 @@ import {
 
 describe("getColorSimilarityScore", () => {
   test("identical patterns", () => {
-    expect(getColorSimilarityScore("rrbyb", "rrbyb")).toBe(1);
+    expect(
+      getColorSimilarityScore(
+        ["red", "red", "blue", "yellow", "blue"],
+        ["red", "red", "blue", "yellow", "blue"],
+      ),
+    ).toBe(1);
   });
 
   test("same colors in different order", () => {
-    expect(getColorSimilarityScore("rybyb", "yrbby")).toBe(1);
+    expect(
+      getColorSimilarityScore(
+        ["red", "yellow", "blue", "yellow", "blue"],
+        ["yellow", "red", "blue", "blue", "yellow"],
+      ),
+    ).toBe(1);
   });
 
   test("same r only", () => {
-    expect(getColorSimilarityScore("rrbyb", "rrbbb")).toBe(0);
+    expect(
+      getColorSimilarityScore(
+        ["red", "red", "blue", "yellow", "blue"],
+        ["red", "red", "blue", "blue", "blue"],
+      ),
+    ).toBe(0);
   });
 
   test("same b only", () => {
-    expect(getColorSimilarityScore("rybyb", "bybrr")).toBe(0);
+    expect(
+      getColorSimilarityScore(
+        ["red", "yellow", "blue", "yellow", "blue"],
+        ["blue", "yellow", "blue", "red", "red"],
+      ),
+    ).toBe(0);
   });
 
   test("same y only", () => {
-    expect(getColorSimilarityScore("bybyb", "yrbby")).toBe(0);
+    expect(
+      getColorSimilarityScore(
+        ["blue", "yellow", "blue", "yellow", "blue"],
+        ["yellow", "red", "blue", "blue", "yellow"],
+      ),
+    ).toBe(0);
   });
 
   test("same r only, different length", () => {
-    expect(getColorSimilarityScore("rrbyb", "rrbybb")).toBe(0);
+    expect(
+      getColorSimilarityScore(
+        ["red", "red", "blue", "yellow", "blue"],
+        ["red", "red", "blue", "yellow", "blue", "blue"],
+      ),
+    ).toBe(0);
   });
 
   test("same b only, different length", () => {
-    expect(getColorSimilarityScore("rrbyby", "rrbyb")).toBe(0);
+    expect(
+      getColorSimilarityScore(
+        ["red", "red", "blue", "yellow", "blue", "yellow"],
+        ["red", "red", "blue", "yellow", "blue"],
+      ),
+    ).toBe(0);
   });
 
   test("same y only, different length", () => {
-    expect(getColorSimilarityScore("rrbybb", "rrbyb")).toBe(0);
+    expect(
+      getColorSimilarityScore(
+        ["red", "red", "blue", "yellow", "blue", "blue"],
+        ["red", "red", "blue", "yellow", "blue"],
+      ),
+    ).toBe(0);
   });
 });
 

@@ -1,28 +1,12 @@
+import {colorsIdenticalQ} from "./colorsIdenticalQ";
+import type {Color} from "./gameInit";
+
 export function getColorSimilarityScore(
-  pattern1: string,
-  pattern2: string,
+  colors1: Color[],
+  colors2: Color[],
 ): 1 | 0 {
   // If the patterns have the exact same number of each color, they have a non-zero similarity score
-
-  const numR1 = pattern1.match(/r/g)?.length ?? 0;
-  const numR2 = pattern2.match(/r/g)?.length ?? 0;
-  if (numR1 !== numR2) {
-    return 0;
-  }
-
-  const numY1 = pattern1.match(/y/g)?.length ?? 0;
-  const numY2 = pattern2.match(/y/g)?.length ?? 0;
-  if (numY1 !== numY2) {
-    return 0;
-  }
-
-  const numB1 = pattern1.match(/b/g)?.length ?? 0;
-  const numB2 = pattern2.match(/b/g)?.length ?? 0;
-  if (numB1 !== numB2) {
-    return 0;
-  }
-
-  return 1;
+  return colorsIdenticalQ(colors1, colors2) ? 1 : 0;
 }
 
 export function getWordSimilarityScore(word1: string, word2: string): number {

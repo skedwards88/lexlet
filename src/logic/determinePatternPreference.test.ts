@@ -5,7 +5,6 @@ describe("determinePatternPreference", () => {
   const patternData: Record<string, Pattern> = {
     pattern1: {
       sumSimilarityScore: 0,
-      similarityScores: {},
       officialBoardIndexes: [1, 3, 5, 4],
       allBoardIndexes: [[1, 3, 5, 4]],
       words: new Set(["BOOK"]),
@@ -13,7 +12,6 @@ describe("determinePatternPreference", () => {
     },
     pattern2: {
       sumSimilarityScore: 0,
-      similarityScores: {},
       officialBoardIndexes: [1, 3, 5, 4],
       allBoardIndexes: [
         [1, 3, 5, 4],
@@ -24,7 +22,6 @@ describe("determinePatternPreference", () => {
     },
     pattern3: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
       officialBoardIndexes: [1, 3, 5, 4],
       allBoardIndexes: [[1, 3, 5, 4]],
       words: new Set(["BOOK"]),
@@ -32,7 +29,6 @@ describe("determinePatternPreference", () => {
     },
     pattern4: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
       officialBoardIndexes: [1, 3, 5, 4],
       allBoardIndexes: [
         [1, 3, 5, 4],
@@ -43,7 +39,6 @@ describe("determinePatternPreference", () => {
     },
     pattern5: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
       officialBoardIndexes: [1, 3, 5, 4, 7],
       allBoardIndexes: [
         [1, 3, 5, 4, 7],
@@ -54,7 +49,6 @@ describe("determinePatternPreference", () => {
     },
     pattern6: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
       officialBoardIndexes: [1, 3, 5, 4, 7],
       allBoardIndexes: [
         [1, 3, 5, 4, 7],

@@ -2,7 +2,6 @@ import type {Color} from "./gameInit";
 
 export type Pattern = {
   sumSimilarityScore: number;
-  similarityScores: Record<string, number>;
   officialBoardIndexes: number[];
   allBoardIndexes: number[][];
   words: Set<string>;

@@ -1,6 +1,7 @@
 import seedrandom from "seedrandom";
 import {letterPool} from "./letterPool";
 import {
+  pickRandomItemFromArray,
   pickRandomItemsFromArrayWithReplacement,
   shuffleArray,
 } from "@skedwards88/word_logic";
@@ -16,6 +17,7 @@ import {
 } from "./determinePatternPreference";
 import type {LetterQu} from "@skedwards88/word_logic";
 import type {Board, Clue, Color} from "./gameInit";
+import { chooseRedundantPattern } from "./chooseRedundantPattern";
 
 function getLetters(
   gridSize: number,
@@ -38,10 +40,10 @@ function getLetters(
       qIndex < (gridSize * gridSize) / 2
         ? qIndex + gridSize
         : qIndex - gridSize;
-    const replacementLetter = shuffleArray(
+    const replacementLetter = pickRandomItemFromArray(
       qNeighbors,
       pseudoRandomGenerator,
-    )[0];
+    );
     chosenLetters[replacementPosition] = replacementLetter;
   }
 
@@ -119,6 +121,15 @@ export function getPlayableBoard({
     // make sure that we have at least 4 of each color
     const colors = getColors(gridSize, pseudoRandomGenerator);
 
+    const board = letters.map((letter, index) => {
+      const color = colors[index];
+      // should never get hit, but required for TS
+      if (color === undefined) {
+        throw new Error("letters and colors different lengths");
+      }
+      return {letter, color};
+    });
+
     // find all possible words
     const wordIndexes = findAllWordIndexes({
       letters,
@@ -129,6 +140,7 @@ export function getPlayableBoard({
       easyMode,
       trie,
     });
+
     const shuffledWordIndexes = shuffleArray(
       wordIndexes,
       pseudoRandomGenerator,
@@ -138,116 +150,102 @@ export function getPlayableBoard({
     // Consolidate data about each pattern into a dict with the patterns as the keys
     const patternData: Record<string, Pattern> = {};
     for (const currentIndexes of shuffledWordIndexes) {
-      const pattern = currentIndexes
-        .map((index) => colors[index].charAt(0))
+      const patternColors = currentIndexes.map((index) => {
+        const color = colors[index];
+
+        // Shouldn't get hit but required for TS
+        if (color === undefined) {
+          throw new Error("Color at index is missing");
+        }
+
+        return color;
+      });
+
+      const patternKey = patternColors.join("");
+
+      const word = currentIndexes
+        .map((index) => {
+          const letter = letters[index];
+
+          // Shouldn't get hit but required for TS
+          if (letter === undefined) {
+            throw new Error("Letter at index is missing");
+          }
+          return letter;
+        })
         .join("");
-      const word = currentIndexes.map((index) => letters[index]).join("");
-      if (!patternData[pattern]) {
-        patternData[pattern] = {
-          words: new Set(),
-          indexes: [],
-          similarityScores: {},
-          sumSimilarityScore: 0,
-        };
-      }
-      patternData[pattern].indexes.push(currentIndexes);
-      patternData[pattern].words.add(word);
+
+      // assign the entry to a variable to make TS realize that the entry that I make actually exists when I push/add afterwards
+      const data = (patternData[patternKey] ??= {
+        colors: patternColors,
+        words: new Set(),
+        officialBoardIndexes: currentIndexes,
+        allBoardIndexes: [],
+        sumSimilarityScore: 0,
+      });
+      data.allBoardIndexes.push(currentIndexes);
+      data.words.add(word);
     }
 
-    // For each pattern, find the similarity score compared to the other patterns
-    const patterns = Object.keys(patternData);
-    for (let index = 0; index < patterns.length; index++) {
-      const pattern = patterns[index];
-      for (
-        let comparisonIndex = index + 1;
-        comparisonIndex < patterns.length;
-        comparisonIndex++
-      ) {
-        const comparisonPattern = patterns[comparisonIndex];
+    // Now populate the sumSimilarityScore for each pattern
+    // and record any pairs that have a similarity score greater than the cutoff
+    const similarPairs: [Pattern, Pattern][] = [];
 
+    const similarityCutoff = 0.75;
+
+    const allPatterns = Object.values(patternData);
+    for (const [index, patternA] of allPatterns.entries()) {
+      for (const patternB of allPatterns.slice(index + 1)) {
         const maxWordSimilarityScore = getMaxWordSimilarityScore(
-          Array.from(patternData[pattern].words),
-          Array.from(patternData[comparisonPattern].words),
+          Array.from(patternA.words),
+          Array.from(patternB.words),
         );
 
         const colorSimilarityScore = getColorSimilarityScore(
-          pattern,
-          comparisonPattern,
+          patternA.colors,
+          patternB.colors,
         );
 
-        patternData[pattern].similarityScores[comparisonPattern] =
-          maxWordSimilarityScore + colorSimilarityScore;
-        patternData[comparisonPattern].similarityScores[pattern] =
-          maxWordSimilarityScore + colorSimilarityScore;
-      }
+        const similarityScore = maxWordSimilarityScore + colorSimilarityScore;
 
-      const sumSimilarityScore = Object.values(
-        patternData[pattern].similarityScores,
-      ).reduce((currentSum, currentValue) => currentSum + currentValue, 0);
-      patternData[pattern].sumSimilarityScore = sumSimilarityScore;
-    }
+        patternA.sumSimilarityScore += similarityScore;
 
-    const potentialPatterns = new Set(Object.keys(patternData));
-    for (const pattern in patternData) {
-      for (const comparisonPattern in patternData[pattern].similarityScores) {
-        // If any pattern comparisons have a similarity score greater than .75
-        if (patternData[pattern].similarityScores[comparisonPattern] > 0.75) {
-          // omit the pattern with the higher sum similarity score
-          if (
-            patternData[pattern].sumSimilarityScore >
-            patternData[comparisonPattern].sumSimilarityScore
-          ) {
-            potentialPatterns.delete(pattern);
-          } else if (
-            patternData[pattern].sumSimilarityScore <
-            patternData[comparisonPattern].sumSimilarityScore
-          ) {
-            potentialPatterns.delete(comparisonPattern);
-          } else {
-            // if there is a tie, omit the one with the fewer indexes (least words)
-            if (
-              patternData[pattern].indexes.length <
-              patternData[comparisonPattern].indexes.length
-            ) {
-              potentialPatterns.delete(pattern);
-            } else {
-              // if there is still a tie, just choose one to omit
-              potentialPatterns.delete(comparisonPattern);
-            }
-          }
+        patternB.sumSimilarityScore += similarityScore;
+
+        if (similarityScore > similarityCutoff) {
+          similarPairs.push([patternA, patternB]);
         }
       }
     }
 
+    const redundantPatterns = new Set<Pattern>();
+    for (const [patternA, patternB] of similarPairs) {
+      redundantPatterns.add(chooseRedundantPattern(patternA, patternB));
+    }
+
+    const potentialPatterns = allPatterns.filter(
+      (pattern) => !redundantPatterns.has(pattern),
+    );
+
     // If we don't have enough patterns, try again
-    if (potentialPatterns.size < numClues) {
+    if (potentialPatterns.length < numClues) {
       continue;
     }
 
     // Order the potential patterns by similarity score (lower = better)
     // If two patterns have the same similarity score, favor the pattern with more solutions
-    const potentialPatternsAsArray = Array.from(potentialPatterns);
-    potentialPatternsAsArray.sort((patternA, patternB) =>
-      determinePatternPreference(patternA, patternB, patternData),
+    potentialPatterns.sort((patternA, patternB) =>
+      determinePatternPreference(patternA, patternB),
     );
 
     // Choose the first index of the first N patterns to be the "official" solution
-    clueIndexes = potentialPatternsAsArray
+    clueIndexes = potentialPatterns
       .slice(0, numClues)
-      .map((pattern) => patternData[pattern].indexes[0]);
+      .map((pattern) => pattern.officialBoardIndexes);
 
     // Sort by clue length so longer clues are last
     clueIndexes.sort(function (a, b) {
       return a.length - b.length;
-    });
-
-    const board = letters.map((letter, index) => {
-      const color = colors[index];
-      // should never get hit, but required for TS
-      if (color === undefined) {
-        throw new Error("letters and colors different lengths");
-      }
-      return {letter, color};
     });
 
     const clues = clueIndexes.map((innerIndexes): Clue =>

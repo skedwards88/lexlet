@@ -102,11 +102,11 @@ export default function ControlBar({
         ref={swatchAnimationDestinationRef}
         style={
           {
-            "--colorA": flashColors[0] || "transparent",
-            "--colorB": flashColors[1] || "transparent",
-            "--colorC": flashColors[2] || "transparent",
-            "--colorD": flashColors[3] || "transparent",
-            "--colorE": flashColors[4] || "transparent",
+            "--colorA": flashColors[0] ?? "transparent",
+            "--colorB": flashColors[1] ?? "transparent",
+            "--colorC": flashColors[2] ?? "transparent",
+            "--colorD": flashColors[3] ?? "transparent",
+            "--colorE": flashColors[4] ?? "transparent",
           } as CSSPropertiesWithVars
         }
         onClick={() => {

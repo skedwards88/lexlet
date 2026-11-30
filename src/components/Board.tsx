@@ -95,26 +95,28 @@ function Letter({
 }
 
 export default function Board({
+  gameId,
   board,
   playedIndexes,
   gameOver,
   dispatchGameState,
   collectedColors,
 }: {
+  gameId: string;
   board: Board;
   playedIndexes: number[];
   gameOver: boolean;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   collectedColors: Color[][];
 }): React.JSX.Element {
-  const letters = board.map(({letter, color}, index) => (
+  const squares = board.map(({letter, color}, index) => (
     <Letter
       letter={letter}
       color={color}
       letterAvailability={gameOver ? false : !playedIndexes.includes(index)}
       index={index}
       dispatchGameState={dispatchGameState}
-      key={`${index}${letter}${color}`}
+      key={`${String(index)}-${gameId}`}
       collectedColors={collectedColors}
     />
   ));
@@ -123,7 +125,7 @@ export default function Board({
 
   return (
     <div id="board" className={`rows${String(numColumns)}`}>
-      {letters}{" "}
+      {squares}{" "}
     </div>
   );
 }

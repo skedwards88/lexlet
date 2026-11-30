@@ -97,6 +97,7 @@ export default function Lexlet({
         dispatchGameState={dispatchGameState}
       />
       <Clues
+        gameId={gameState.seed}
         clues={gameState.clues}
         dispatchGameState={dispatchGameState}
         collectedColors={stats.collectedColors}
@@ -120,6 +121,7 @@ export default function Lexlet({
         />
       ) : (
         <Board
+          gameId={gameState.seed}
           board={gameState.board}
           playedIndexes={gameState.playedSquares.map(({index}) => index)}
           gameOver={gameOverQ(gameState.clues)}

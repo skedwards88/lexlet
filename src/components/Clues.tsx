@@ -102,10 +102,11 @@ function Clue({
   collectedColors: Color[][];
 }): React.JSX.Element {
   const clueSolved = clue.every(({displayedLetter}) => displayedLetter !== "");
-  const boxes = clue.map(({color, displayedLetter}, index) => (
+  const squares = clue.map(({color, displayedLetter}, index) => (
     <button
       className={`clueBox ${color}`}
-      key={`${index}`}
+      // eslint-disable-next-line react/no-array-index-key -- should be ok since the elements are positional and never reordered
+      key={index}
       style={
         clueSolved
           ? {backgroundColor: calculateMixedColor(clue.map(({color}) => color))}
@@ -124,22 +125,24 @@ function Clue({
     </button>
   ));
 
-  return <div className={`clue ${clueSolved ? "matched" : ""}`}>{boxes}</div>;
+  return <div className={`clue ${clueSolved ? "matched" : ""}`}>{squares}</div>;
 }
 
 export default function Clues({
   clues,
+  gameId,
   dispatchGameState,
   collectedColors,
 }: {
   clues: Clue[];
+  gameId: string;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   collectedColors: Color[][];
 }): React.JSX.Element {
   const clueDisplays = clues.map((clue, index) => (
     <Clue
       clue={clue}
-      key={`${index}${JSON.stringify(clue.map(({color}) => color))}`}
+      key={`${String(index)}-${gameId}`}
       dispatchGameState={dispatchGameState}
       clueIndex={index}
       collectedColors={collectedColors}

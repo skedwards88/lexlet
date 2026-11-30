@@ -35,38 +35,34 @@ function NewSwatches({
   newPaletteColors: Color[][];
   swatchAnimationDestinationPosition: [number, number] | null;
 }): React.JSX.Element | null {
-  const swatchAnimatedRefs = [
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-  ];
+  const swatchAnimatedRefs = React.useRef<(HTMLDivElement | null)[]>([]);
 
   const [swatchAnimationDistances, setSwatchAnimationDistances] =
     React.useState<[number, number][]>([]);
 
   React.useLayoutEffect(() => {
-    const distances: [number, number][] = swatchAnimatedRefs.map((ref) => {
-      if (!ref.current || !swatchAnimationDestinationPosition) {
-        return [0, 0];
-      }
-      const swatchAnimatedBox = ref.current.getBoundingClientRect();
+    const distances: [number, number][] = swatchAnimatedRefs.current.map(
+      (element) => {
+        if (!element || !swatchAnimationDestinationPosition) {
+          return [0, 0];
+        }
 
-      const distanceToMoveX =
-        swatchAnimationDestinationPosition[0] -
-        (swatchAnimatedBox.left + swatchAnimatedBox.width / 2);
+        const swatchAnimatedBox = element.getBoundingClientRect();
 
-      const distanceToMoveY =
-        swatchAnimationDestinationPosition[1] -
-        (swatchAnimatedBox.top + swatchAnimatedBox.height / 2);
+        const distanceToMoveX =
+          swatchAnimationDestinationPosition[0] -
+          (swatchAnimatedBox.left + swatchAnimatedBox.width / 2);
 
-      return [distanceToMoveX, distanceToMoveY];
-    });
+        const distanceToMoveY =
+          swatchAnimationDestinationPosition[1] -
+          (swatchAnimatedBox.top + swatchAnimatedBox.height / 2);
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- https://github.com/facebook/react/issues/34858, https://github.com/react/react/issues/34743
+        return [distanceToMoveX, distanceToMoveY];
+      },
+    );
+
     setSwatchAnimationDistances(distances);
-  }, [swatchAnimationDestinationPosition]); // Can ignore the warning about needing to include refs in the dep array
+  }, [swatchAnimationDestinationPosition]);
 
   if (!newPaletteColors.length) {
     return null;
@@ -81,7 +77,9 @@ function NewSwatches({
         {newPaletteColors.map((newColor, index) => (
           <div
             className="swatch"
-            ref={swatchAnimatedRefs[index]}
+            ref={(element) => {
+              swatchAnimatedRefs.current[index] = element;
+            }}
             key={String(newColor)}
             style={{
               backgroundColor: calculateMixedColor(newColor),

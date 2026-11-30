@@ -59,8 +59,8 @@ export function gameReducer(
         return currentGameState;
       }
 
-      // If we already gave a hint for that location, return early
-      if (newClues[clueIndex][boxIndex].hintUsed) {
+      // If the letter is already displayed, return early
+      if (newClues[clueIndex][boxIndex].displayedLetter !== "") {
         return currentGameState;
       }
 

@@ -112,6 +112,7 @@ function Clue({
           ? {backgroundColor: calculateMixedColor(clue.map(({color}) => color))}
           : {}
       }
+      disabled={displayedLetter !== ""}
       onClick={() => {
         dispatchGameState({
           action: "hint",

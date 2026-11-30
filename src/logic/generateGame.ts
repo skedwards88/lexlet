@@ -197,8 +197,8 @@ export function getPlayableBoard({
     for (const [index, patternA] of allPatterns.entries()) {
       for (const patternB of allPatterns.slice(index + 1)) {
         const maxWordSimilarityScore = getMaxWordSimilarityScore(
-          Array.from(patternA.words),
-          Array.from(patternB.words),
+          patternA.words,
+          patternB.words,
         );
 
         const colorSimilarityScore = getColorSimilarityScore(

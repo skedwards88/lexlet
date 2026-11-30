@@ -79,8 +79,8 @@ export function getWordSimilarityScore(word1: string, word2: string): number {
 }
 
 export function getMaxWordSimilarityScore(
-  wordList1: string[],
-  wordList2: string[],
+  wordList1: Set<string>,
+  wordList2: Set<string>,
 ): number {
   let maxSimilarityScore = 0;
 

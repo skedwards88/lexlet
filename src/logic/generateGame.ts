@@ -72,10 +72,10 @@ function getColors(
 
     const colorTally = tallyItems(colors);
 
-    // make sure that we have at least 4 of each color
+    // make sure that we have at least 3 of each color
     if (
       Object.values(colorTally).length >= colorDistribution.length &&
-      Object.values(colorTally).some((i) => i >= 4)
+      Object.values(colorTally).every((i) => i >= 3)
     ) {
       return colors;
     }

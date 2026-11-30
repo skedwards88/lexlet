@@ -7,6 +7,7 @@ on:
       - "README.md"
       - "TODO.md"
       - ".github/ISSUE_TEMPLATE/*"
+      - "eslint.config.mjs"
       - ".gitignore"
       - ".prettierignore"
       - ".prettierrc.json"
@@ -16,23 +17,16 @@ on:
   repository_dispatch:
     types: [update-word-lists]
 
-permissions:
-  contents: write # Required for bumping version (read-only required for deployment)
-  pages: write # Required for deployment
-  id-token: write # Required for deployment
-  actions: read # Required for deployment
-
 # Allow one concurrent deployment
 concurrency:
   group: "pages"
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required for bumping version
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -44,7 +38,7 @@ jobs:
           cache: "npm"
 
       - name: Install requirements
-        run: npm install
+        run: npm ci
 
       - name: Run tests
         run: npm test
@@ -57,12 +51,28 @@ jobs:
       - name: Bump version
         run: npm version patch
 
-      - name: Push
-        run: |
-          git push origin main
+      - name: Print packages
+        run: npm list --depth=0
 
       - name: Update word lists
         run: npm update @skedwards88/word_lists
+
+      - name: Print packages
+        run: npm list --depth=0
+
+      # This keeps package-lock.json up to date with the deployed game
+      - name: Commit the word list update if there are changes to commit
+        run: |-
+          if git diff --exit-code > /dev/null -- package-lock.json; then
+            echo "No changes to commit"
+          else
+            git add package-lock.json
+            git commit -m "Update @skedwards88/word_lists"
+          fi
+
+      - name: Push the version bump and potential word list update
+        run: |
+          git push
 
       - name: Build
         run: npm run build
@@ -77,6 +87,18 @@ jobs:
           # To include dist/.well-known/assetlinks.json
           include-hidden-files: true
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

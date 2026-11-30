@@ -132,8 +132,8 @@ describe("getMaxWordSimilarityScore", () => {
   test("list includes identical words", () => {
     expect(
       getMaxWordSimilarityScore(
-        ["BOOK", "READ"],
-        ["EDIT", "TEXT", "BOOK", "WRITE"],
+        new Set(["BOOK", "READ"]),
+        new Set(["EDIT", "TEXT", "BOOK", "WRITE"]),
       ),
     ).toBe(1);
   });
@@ -141,21 +141,27 @@ describe("getMaxWordSimilarityScore", () => {
   test("list includes pluralized identical words", () => {
     expect(
       getMaxWordSimilarityScore(
-        ["EDIT", "TEXT", "BOOKS", "WRITE"],
-        ["BOOK", "READ"],
+        new Set(["EDIT", "TEXT", "BOOKS", "WRITE"]),
+        new Set(["BOOK", "READ"]),
       ),
     ).toBe(1);
   });
 
   test("list includes similar but not identical words", () => {
     expect(
-      getMaxWordSimilarityScore(["BOOK", "READ"], ["COOKING", "TEXT", "WRITE"]),
+      getMaxWordSimilarityScore(
+        new Set(["BOOK", "READ"]),
+        new Set(["COOKING", "TEXT", "WRITE"]),
+      ),
     ).toBe((3 / 4 + 3 / 7) / 2);
   });
 
   test("list includes dissimilar words", () => {
     expect(
-      getMaxWordSimilarityScore(["BOOK", "READ"], ["COOLING", "TEXT", "WRITE"]),
+      getMaxWordSimilarityScore(
+        new Set(["BOOK", "READ"]),
+        new Set(["COOLING", "TEXT", "WRITE"]),
+      ),
     ).toBe(0);
   });
 });

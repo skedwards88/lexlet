@@ -17,7 +17,7 @@ import {
 } from "./determinePatternPreference";
 import type {LetterQu} from "@skedwards88/word_logic";
 import type {Board, Clue, Color} from "./gameInit";
-import { chooseRedundantPattern } from "./chooseRedundantPattern";
+import {chooseRedundantPattern} from "./chooseRedundantPattern";
 
 function getLetters(
   gridSize: number,

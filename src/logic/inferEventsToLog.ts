@@ -1,4 +1,5 @@
 import type {GameState} from "./gameInit";
+import {gameOverQ} from "./gameOverQ";
 
 export function inferEventsToLog(
   oldState: GameState,
@@ -21,28 +22,19 @@ export function inferEventsToLog(
   }
 
   // If they used a hint
-  const numOldHints = oldState.hints
+  const numOldHints = oldState.clues
     .flat()
-    .reduce(
-      (numHints, currentValue) => (currentValue ? numHints + 1 : numHints),
-      0,
-    );
-  const numNewHints = newState.hints
+    .filter(({hintUsed}) => hintUsed).length;
+  const numNewHints = newState.clues
     .flat()
-    .reduce(
-      (numHints, currentValue) => (currentValue ? numHints + 1 : numHints),
-      0,
-    );
+    .filter(({hintUsed}) => hintUsed).length;
 
   if (numNewHints > numOldHints) {
     analyticsToLog.push({eventName: "hint"});
   }
 
   // If they completed the game
-  if (
-    !oldState.clueMatches.every((i) => i) &&
-    newState.clueMatches.every((i) => i)
-  ) {
+  if (!gameOverQ(oldState.clues) && gameOverQ(newState.clues)) {
     analyticsToLog.push({
       eventName: "completed_game",
       eventInfo: {
@@ -55,8 +47,8 @@ export function inferEventsToLog(
 
   // If they found an invalid word
   if (
-    newState.lastInvalidWord &&
-    newState.lastInvalidWord != oldState.lastInvalidWord
+    newState.lastInvalidWord != null &&
+    newState.lastInvalidWord !== oldState.lastInvalidWord
   ) {
     analyticsToLog.push({
       eventName: "unknown_word",

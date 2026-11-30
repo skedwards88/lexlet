@@ -1,14 +1,17 @@
-import type {LetterQu} from "@skedwards88/word_logic/dist/Types";
-import type {Color} from "../logic/gameInit";
+import type {Clue, Color} from "../logic/gameInit";
 import type {ReducerPayload} from "../logic/gameReducer";
 
 function convertToRGB(
-  red: number,
-  yellow: number,
-  blue: number,
+  rawRed: number,
+  rawYellow: number,
+  rawBlue: number,
 ): [number, number, number] {
   // Convert RYB to RGB
   // I pulled these calculations from the internet and made some tweaks until it looked "right-ish"
+
+  let red = rawRed;
+  let yellow = rawYellow;
+  let blue = rawBlue;
 
   // Subtract the "whiteness"
   const whiteness = Math.min(red, yellow, blue);
@@ -63,6 +66,12 @@ export function calculateMixedColor(colors: Color[]): string {
 
   for (const color of colors) {
     const [red, yellow, blue] = rybLookup[color];
+
+    // Should never get hit but is required for TS
+    if (red === undefined || yellow === undefined || blue === undefined) {
+      throw new Error("color not found");
+    }
+
     redSum += red;
     yellowSum += yellow;
     blueSum += blue;
@@ -78,78 +87,67 @@ export function calculateMixedColor(colors: Color[]): string {
     blueAverage,
   );
 
-  return `rgba(${convertedRed}, ${convertedYellow}, ${convertedBlue}, 0.8)`;
+  return `rgba(${String(convertedRed)}, ${String(convertedYellow)}, ${String(convertedBlue)}, 0.8)`;
 }
 
 function Clue({
-  clueColors,
-  clueMatch,
-  clueLetters,
-  hint,
+  clue,
   dispatchGameState,
   clueIndex,
-  collectedSwatchIndexes,
+  collectedColors,
 }: {
-  clueColors: Color[];
-  clueMatch: boolean;
-  clueLetters: LetterQu[];
-  hint: boolean[];
+  clue: Clue;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   clueIndex: number;
-  collectedSwatchIndexes: number[];
+  collectedColors: Color[][];
 }): React.JSX.Element {
-  const clueSolved = clueMatch || hint.every((i) => i);
-  const boxes = clueColors.map((color, index) => (
+  const clueSolved = clue.every(({displayedLetter}) => displayedLetter !== "");
+  const squares = clue.map(({color, displayedLetter}, index) => (
     <button
       className={`clueBox ${color}`}
-      key={`${index}`}
+      // eslint-disable-next-line react/no-array-index-key -- should be ok since the elements are positional and never reordered
+      key={index}
       style={
         clueSolved
-          ? {backgroundColor: `${calculateMixedColor(clueColors)}`}
+          ? {backgroundColor: calculateMixedColor(clue.map(({color}) => color))}
           : {}
       }
-      onClick={() =>
+      disabled={displayedLetter !== ""}
+      onClick={() => {
         dispatchGameState({
           action: "hint",
           clueIndex,
           boxIndex: index,
-          collectedSwatchIndexes,
-        })
-      }
+          collectedColors,
+        });
+      }}
     >
-      {hint[index] || clueMatch ? clueLetters[index].toUpperCase() : ""}
+      {displayedLetter}
     </button>
   ));
 
-  return <div className={`clue ${clueMatch ? "matched" : ""}`}>{boxes}</div>;
+  return <div className={`clue ${clueSolved ? "matched" : ""}`}>{squares}</div>;
 }
 
 export default function Clues({
-  clueColors,
-  clueMatches,
-  clueLetters,
-  hints,
+  clues,
+  gameId,
   dispatchGameState,
-  collectedSwatchIndexes,
+  collectedColors,
 }: {
-  clueColors: Color[][];
-  clueMatches: boolean[];
-  clueLetters: LetterQu[][];
-  hints: boolean[][];
+  clues: Clue[];
+  gameId: string;
   dispatchGameState: React.Dispatch<ReducerPayload>;
-  collectedSwatchIndexes: number[];
+  collectedColors: Color[][];
 }): React.JSX.Element {
-  const clueDisplays = clueColors.map((_, index) => (
+  const clueDisplays = clues.map((clue, index) => (
     <Clue
-      clueColors={clueColors[index]}
-      clueMatch={clueMatches[index]}
-      clueLetters={clueLetters[index]}
-      key={`${index}${String(clueColors[index])}`}
-      hint={hints[index]}
+      clue={clue}
+      key={`${String(index)}-${gameId}`}
       dispatchGameState={dispatchGameState}
       clueIndex={index}
-      collectedSwatchIndexes={collectedSwatchIndexes}
-    ></Clue>
+      collectedColors={collectedColors}
+    />
   ));
 
   return <div id="clues">{clueDisplays}</div>;

@@ -2,40 +2,46 @@ import {getPlayableBoard} from "./generateGame";
 import {getSeedFromDate} from "@skedwards88/shared-components/src/logic/getSeedFromDate";
 import {getRandomSeed} from "@skedwards88/shared-components/src/logic/getRandomSeed";
 import {getDifficultyLevelForDay} from "@skedwards88/shared-components/src/logic/getDifficultyLevelForDay";
-import type {LetterQu} from "@skedwards88/word_logic/dist/Types";
+import type {LetterQu} from "@skedwards88/word_logic";
 import {getFromStorage} from "@skedwards88/shared-components/src/logic/safeStorage";
+import {savedStateValidQ} from "./savedStateValidQ";
+import {getWordLengthsForLevel} from "./getWordLengthsForLevel";
 
-export type Color = "red" | "yellow" | "blue";
+export const SAVED_STATE_KEY = "lexletGameSavedState";
+export const SAVED_DAILY_STATE_KEY = "lexletDailySavedState";
+
+export const colors = ["red", "yellow", "blue"] as const;
+
+export type Color = (typeof colors)[number];
+
+export type Clue = {
+  letter: LetterQu;
+  displayedLetter: LetterQu | "";
+  color: Color;
+  hintUsed: boolean;
+}[];
+
+export type Board = {
+  letter: LetterQu;
+  color: Color;
+}[];
 
 export type GameState = {
   seed: string;
-  letters: LetterQu[];
-  colors: Color[];
-  clueIndexes: number[][];
-  clueMatches: boolean[];
-  playedIndexes: number[];
-  hints: boolean[][];
+  board: Board;
+  clues: Clue[];
+  playedSquares: {
+    letter: LetterQu;
+    color: Color;
+    index: number;
+  }[];
   lastInvalidWord: string | null;
-  newPaletteIndexes: number[];
+  newPaletteColors: Color[][];
   difficultyLevel: number;
   isDaily: boolean;
   isResumedFromSave: boolean;
   wordInProgress: boolean;
 };
-
-function getWordLengthsForLevel(level: number): number[] {
-  const wordLengths = [
-    [4, 4],
-    [4, 5],
-    [4, 6],
-    [5, 6],
-    [5, 6],
-    [6, 6],
-    [6, 7],
-  ];
-
-  return wordLengths[level - 1];
-}
 
 export function gameInit({
   difficultyLevel,
@@ -48,36 +54,27 @@ export function gameInit({
   isDaily?: boolean;
   seed?: string | undefined;
 }): GameState {
+  let resolvedSeed = seed;
+
   if (isDaily) {
-    seed = getSeedFromDate();
+    resolvedSeed = getSeedFromDate();
   }
 
-  if (!seed) {
-    seed = getRandomSeed();
-  }
+  resolvedSeed ??= getRandomSeed();
 
-  const savedStateName = isDaily
-    ? "lexletDailySavedState"
-    : "lexletGameSavedState";
+  const savedStateName = isDaily ? SAVED_DAILY_STATE_KEY : SAVED_STATE_KEY;
 
-  const savedState = getFromStorage<GameState>(savedStateName);
+  const savedState = getFromStorage(savedStateName, savedStateValidQ);
 
   if (
     useSaved &&
-    savedState?.seed &&
+    savedState != null &&
     // If daily, use the saved state if the seed matches
     // otherwise, we don't care if the seed matches
-    (!isDaily || savedState.seed == seed) &&
-    savedState.letters &&
-    savedState.colors &&
-    savedState.clueIndexes &&
-    savedState.clueMatches &&
-    savedState.hints &&
-    savedState.playedIndexes
+    (!isDaily || savedState.seed === resolvedSeed)
   ) {
     return {
       ...savedState,
-      newPaletteIndexes: savedState.newPaletteIndexes || [],
       isResumedFromSave: true,
     };
   }
@@ -85,35 +82,32 @@ export function gameInit({
   const gridSize = 4;
   const numClues = 5;
   const easyMode = true;
-  difficultyLevel = isDaily
-    ? getDifficultyLevelForDay()
-    : difficultyLevel || savedState?.difficultyLevel || 3;
-  const [minWordLength, maxWordLength] =
-    getWordLengthsForLevel(difficultyLevel);
 
-  const [letters, colors, clueIndexes] = getPlayableBoard({
-    gridSize: gridSize,
-    minWordLength: minWordLength,
-    maxWordLength: maxWordLength,
-    easyMode: easyMode,
-    numClues: numClues,
-    seed: seed,
+  const resolvedDifficultyLevel = isDaily
+    ? getDifficultyLevelForDay()
+    : (difficultyLevel ?? savedState?.difficultyLevel ?? 3);
+
+  const [minWordLength, maxWordLength] = getWordLengthsForLevel(
+    resolvedDifficultyLevel,
+  );
+
+  const [board, clues] = getPlayableBoard({
+    gridSize,
+    minWordLength,
+    maxWordLength,
+    easyMode,
+    numClues,
+    seed: resolvedSeed,
   });
 
-  const clueMatches = clueIndexes.map(() => false);
-  const hints = clueIndexes.map((clue) => clue.map(() => false));
-
   return {
-    seed,
-    letters,
-    colors,
-    clueIndexes,
-    clueMatches,
-    playedIndexes: [],
-    hints,
+    seed: resolvedSeed,
+    board,
+    clues,
+    playedSquares: [],
     lastInvalidWord: null,
-    newPaletteIndexes: [],
-    difficultyLevel,
+    newPaletteColors: [],
+    difficultyLevel: resolvedDifficultyLevel,
     isDaily,
     isResumedFromSave: false,
     wordInProgress: false,

@@ -14,7 +14,7 @@ function calculateTimeLeft(): string {
   const adjDiffHours = diffHours >= 24 ? diffHours - 24 : diffHours;
   const diffMinutes = diffAbsoluteMinutes % 60;
 
-  return `${adjDiffHours} hr ${diffMinutes} min`;
+  return `${String(adjDiffHours)} hr ${String(diffMinutes)} min`;
 }
 
 export function Countdown({
@@ -37,7 +37,9 @@ export function Countdown({
       }
     }, 60000);
 
-    return (): void => clearTimeout(timerID);
+    return (): void => {
+      clearTimeout(timerID);
+    };
   });
 
   return <p>{`Next daily challenge in \n${timeLeft}`}</p>;

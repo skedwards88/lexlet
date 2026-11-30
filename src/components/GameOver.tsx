@@ -1,21 +1,12 @@
 import React from "react";
 import {calculateMixedColor} from "./Clues";
-import {palette} from "./palette";
 import {Countdown} from "./Countdown";
 import Share from "@skedwards88/shared-components/src/components/Share";
 import {useMetadataContext} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
 import type {ReducerPayload} from "../logic/gameReducer";
-import {type Color} from "../logic/gameInit";
+import type {Clue, Color} from "../logic/gameInit";
 
-function resultToIcon({
-  hints,
-  clueIndexes,
-  colors,
-}: {
-  hints: boolean[][];
-  clueIndexes: number[][];
-  colors: Color[];
-}): string {
+function resultToIcon(clues: Clue[]): string {
   const boxTranslation = {
     red: "🟥",
     blue: "🟦",
@@ -24,18 +15,13 @@ function resultToIcon({
   };
 
   let result = "";
-  for (let clueIndex = 0; clueIndex < clueIndexes.length; clueIndex++) {
+  for (const clue of clues) {
     result += "\n\n";
-    for (
-      let boxIndex = 0;
-      boxIndex < clueIndexes[clueIndex].length;
-      boxIndex++
-    ) {
-      if (hints[clueIndex][boxIndex]) {
+    for (const {hintUsed, color} of clue) {
+      if (hintUsed) {
         result += boxTranslation.hint;
       } else {
-        const boardIndex = clueIndexes[clueIndex][boxIndex];
-        result += boxTranslation[colors[boardIndex]];
+        result += boxTranslation[color];
       }
     }
   }
@@ -43,69 +29,67 @@ function resultToIcon({
 }
 
 function NewSwatches({
-  newPaletteIndexes,
+  newPaletteColors,
   swatchAnimationDestinationPosition,
 }: {
-  newPaletteIndexes: number[];
+  newPaletteColors: Color[][];
   swatchAnimationDestinationPosition: [number, number] | null;
-}): React.JSX.Element {
-  const swatchAnimatedRefs = [
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-    React.useRef<HTMLDivElement | null>(null),
-  ];
+}): React.JSX.Element | null {
+  const swatchAnimatedRefs = React.useRef<(HTMLDivElement | null)[]>([]);
 
   const [swatchAnimationDistances, setSwatchAnimationDistances] =
     React.useState<[number, number][]>([]);
 
   React.useLayoutEffect(() => {
-    const distances: [number, number][] = swatchAnimatedRefs.map((ref) => {
-      if (!ref.current || !swatchAnimationDestinationPosition) {
-        return [0, 0];
-      }
-      const swatchAnimatedBox = ref.current.getBoundingClientRect();
+    const distances: [number, number][] = swatchAnimatedRefs.current.map(
+      (element) => {
+        if (!element || !swatchAnimationDestinationPosition) {
+          return [0, 0];
+        }
 
-      const distanceToMoveX =
-        swatchAnimationDestinationPosition[0] -
-        (swatchAnimatedBox.left + swatchAnimatedBox.width / 2);
+        const swatchAnimatedBox = element.getBoundingClientRect();
 
-      const distanceToMoveY =
-        swatchAnimationDestinationPosition[1] -
-        (swatchAnimatedBox.top + swatchAnimatedBox.height / 2);
+        const distanceToMoveX =
+          swatchAnimationDestinationPosition[0] -
+          (swatchAnimatedBox.left + swatchAnimatedBox.width / 2);
 
-      return [distanceToMoveX, distanceToMoveY];
-    });
+        const distanceToMoveY =
+          swatchAnimationDestinationPosition[1] -
+          (swatchAnimatedBox.top + swatchAnimatedBox.height / 2);
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- https://github.com/facebook/react/issues/34858, https://github.com/react/react/issues/34743
+        return [distanceToMoveX, distanceToMoveY];
+      },
+    );
+
     setSwatchAnimationDistances(distances);
-  }, [swatchAnimationDestinationPosition]); // Can ignore the warning about needing to include refs in the dep array
+  }, [swatchAnimationDestinationPosition]);
 
-  if (!newPaletteIndexes.length) {
-    return <></>;
+  if (!newPaletteColors.length) {
+    return null;
   }
 
   return (
     <div>
-      <p>{`${newPaletteIndexes.length} new color${
-        newPaletteIndexes.length === 1 ? "" : "s"
+      <p>{`${String(newPaletteColors.length)} new color${
+        newPaletteColors.length === 1 ? "" : "s"
       } discovered!`}</p>
       <div id="swatches">
-        {newPaletteIndexes.map((swatchIndex, index) => (
+        {newPaletteColors.map((newColor, index) => (
           <div
             className="swatch"
-            ref={swatchAnimatedRefs[index]}
-            key={swatchIndex}
+            ref={(element) => {
+              swatchAnimatedRefs.current[index] = element;
+            }}
+            key={String(newColor)}
             style={{
-              backgroundColor: `${calculateMixedColor(palette[swatchIndex])}`,
+              backgroundColor: calculateMixedColor(newColor),
               ...(swatchAnimationDistances[index]?.length && {
-                "--distanceX": `${swatchAnimationDistances[index][0]}px`,
-                "--distanceY": `${swatchAnimationDistances[index][1]}px`,
-                "--delay": `${2 + index / 5}s`,
+                "--distanceX": `${String(swatchAnimationDistances[index][0])}px`,
+                "--distanceY": `${String(swatchAnimationDistances[index][1])}px`,
+                "--delay": `${String(2 + index / 5)}s`,
               }),
             }}
-          ></div>
+          />
         ))}
       </div>
     </div>
@@ -113,19 +97,15 @@ function NewSwatches({
 }
 
 export default function GameOver({
-  hints,
-  clueIndexes,
-  colors,
-  newPaletteIndexes,
+  clues,
+  newPaletteColors,
   swatchAnimationDestinationPosition,
   dispatchGameState,
   seed,
   isDaily,
 }: {
-  hints: boolean[][];
-  clueIndexes: number[][];
-  colors: Color[];
-  newPaletteIndexes: number[];
+  clues: Clue[];
+  newPaletteColors: Color[][];
   swatchAnimationDestinationPosition: [number, number] | null;
   dispatchGameState: React.Dispatch<ReducerPayload>;
   seed: string;
@@ -133,19 +113,12 @@ export default function GameOver({
 }): React.JSX.Element {
   const {userId, sessionId} = useMetadataContext();
 
-  const result = resultToIcon({
-    hints: hints,
-    clueIndexes: clueIndexes,
-    colors: colors,
-  });
+  const result = resultToIcon(clues);
 
   return (
     <div id="gameOver">
       {isDaily ? (
-        <Countdown
-          dispatchGameState={dispatchGameState}
-          seed={seed}
-        ></Countdown>
+        <Countdown dispatchGameState={dispatchGameState} seed={seed} />
       ) : (
         <p>Success!</p>
       )}
@@ -159,10 +132,8 @@ export default function GameOver({
           className="controlButton"
           userId={userId}
           sessionId={sessionId}
-        ></Share>
-        {isDaily ? (
-          <></>
-        ) : (
+        />
+        {isDaily ? null : (
           <button
             id="newGameButton"
             onClick={() => {
@@ -170,13 +141,13 @@ export default function GameOver({
                 action: "newGame",
               });
             }}
-          ></button>
+          />
         )}
       </div>
       <NewSwatches
-        newPaletteIndexes={newPaletteIndexes}
+        newPaletteColors={newPaletteColors}
         swatchAnimationDestinationPosition={swatchAnimationDestinationPosition}
-      ></NewSwatches>
+      />
     </div>
   );
 }

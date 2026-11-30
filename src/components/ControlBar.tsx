@@ -1,37 +1,42 @@
 import {calculateMixedColor} from "./Clues";
-import {palette} from "./palette";
 import {isRunningStandalone} from "@skedwards88/shared-components/src/logic/isRunningStandalone";
 import Share from "@skedwards88/shared-components/src/components/Share";
 import {useMetadataContext} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
 import type {ReducerPayload} from "../logic/gameReducer";
 import type {DisplayState} from "./App";
 import type {CSSPropertiesWithVars} from "../CSSPropertiesWithVars";
+import type {Color} from "../logic/gameInit";
 
 export default function ControlBar({
   setDisplay,
   swatchAnimationDestinationRef,
-  newPaletteIndexes = [],
+  newPaletteColors,
   isDaily,
   dailyIsSolved,
   dispatchGameState,
 }: {
   setDisplay: React.Dispatch<React.SetStateAction<DisplayState>>;
   swatchAnimationDestinationRef: React.RefObject<HTMLButtonElement | null>;
-  newPaletteIndexes: number[];
+  newPaletteColors: Color[][];
   isDaily: boolean;
   dailyIsSolved: boolean;
   dispatchGameState: React.Dispatch<ReducerPayload>;
 }): React.JSX.Element {
   const {userId, sessionId} = useMetadataContext();
 
-  const flashColors = newPaletteIndexes.map((newIndex) =>
-    calculateMixedColor(palette[newIndex]),
+  const flashColors = newPaletteColors.map((newColor) =>
+    calculateMixedColor(newColor),
   );
 
   return (
     <div id="controls">
       {isDaily ? (
-        <button id="exitDailyButton" onClick={() => setDisplay("game")}>
+        <button
+          id="exitDailyButton"
+          onClick={() => {
+            setDisplay("game");
+          }}
+        >
           Exit daily
         </button>
       ) : (
@@ -39,8 +44,10 @@ export default function ControlBar({
           <button
             id={dailyIsSolved ? "calendarButtonSolved" : "calendarButton"}
             className="controlButton"
-            onClick={() => setDisplay("daily")}
-          ></button>
+            onClick={() => {
+              setDisplay("daily");
+            }}
+          />
           <button
             id="newGameButton"
             className="controlButton"
@@ -49,26 +56,32 @@ export default function ControlBar({
                 action: "newGame",
               });
             }}
-          ></button>
+          />
           <button
             id="settingsButton"
             className="controlButton"
-            onClick={() => setDisplay("settings")}
-          ></button>
+            onClick={() => {
+              setDisplay("settings");
+            }}
+          />
         </>
       )}
 
       <button
         id="rulesButton"
         className="controlButton"
-        onClick={() => setDisplay("rules")}
-      ></button>
+        onClick={() => {
+          setDisplay("rules");
+        }}
+      />
 
       <button
         id="heartButton"
         className="controlButton"
-        onClick={() => setDisplay("heart")}
-      ></button>
+        onClick={() => {
+          setDisplay("heart");
+        }}
+      />
 
       <Share
         appName="Lexlet"
@@ -79,7 +92,7 @@ export default function ControlBar({
         className="controlButton"
         userId={userId}
         sessionId={sessionId}
-      ></Share>
+      />
 
       <button
         id="statsButton"
@@ -89,27 +102,27 @@ export default function ControlBar({
         ref={swatchAnimationDestinationRef}
         style={
           {
-            "--colorA": `${flashColors[0] || "transparent"}`,
-            "--colorB": `${flashColors[1] || "transparent"}`,
-            "--colorC": `${flashColors[2] || "transparent"}`,
-            "--colorD": `${flashColors[3] || "transparent"}`,
-            "--colorE": `${flashColors[4] || "transparent"}`,
+            "--colorA": flashColors[0] ?? "transparent",
+            "--colorB": flashColors[1] ?? "transparent",
+            "--colorC": flashColors[2] ?? "transparent",
+            "--colorD": flashColors[3] ?? "transparent",
+            "--colorE": flashColors[4] ?? "transparent",
           } as CSSPropertiesWithVars
         }
         onClick={() => {
           setDisplay("stats");
         }}
-      ></button>
+      />
 
       {!isRunningStandalone() ? (
         <button
           id="installButton"
           className="controlButton"
-          onClick={() => setDisplay("installOverview")}
-        ></button>
-      ) : (
-        <></>
-      )}
+          onClick={() => {
+            setDisplay("installOverview");
+          }}
+        />
+      ) : null}
     </div>
   );
 }

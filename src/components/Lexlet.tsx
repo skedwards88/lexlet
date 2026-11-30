@@ -8,6 +8,7 @@ import type {ReducerPayload} from "../logic/gameReducer";
 import type {DisplayState} from "./App";
 import type {GameState} from "../logic/gameInit";
 import type {Stats} from "../logic/statsInit";
+import {gameOverQ} from "../logic/gameOverQ";
 
 export default function Lexlet({
   setDisplay,
@@ -34,21 +35,21 @@ export default function Lexlet({
     setSwatchAnimationDestinationPosition,
   ] = React.useState<[number, number] | null>(null);
 
-  const isGameOver = gameState.clueMatches.every((i) => i);
+  const isGameOver = gameOverQ(gameState.clues);
 
   React.useEffect(() => {
-    if (gameState.newPaletteIndexes.length) {
+    if (gameState.newPaletteColors.length) {
       setStats((previousStats) => ({
         ...previousStats,
-        collectedSwatchIndexes: Array.from(
+        collectedColors: Array.from(
           new Set([
-            ...previousStats.collectedSwatchIndexes,
-            ...gameState.newPaletteIndexes,
+            ...previousStats.collectedColors,
+            ...gameState.newPaletteColors,
           ]),
         ),
       }));
     }
-  }, [gameState.newPaletteIndexes, setStats]);
+  }, [gameState.newPaletteColors, setStats]);
 
   React.useEffect(() => {
     if (!isGameOver) {
@@ -83,49 +84,34 @@ export default function Lexlet({
 
         dispatchGameState({
           action: "endWord",
-          collectedSwatchIndexes: stats.collectedSwatchIndexes,
+          collectedColors: stats.collectedColors,
         });
       }}
     >
       <ControlBar
         swatchAnimationDestinationRef={swatchAnimationDestinationRef}
-        newPaletteIndexes={gameState.newPaletteIndexes}
+        newPaletteColors={gameState.newPaletteColors}
         setDisplay={setDisplay}
         isDaily={isDaily}
         dailyIsSolved={dailyIsSolved}
         dispatchGameState={dispatchGameState}
-      ></ControlBar>
+      />
       <Clues
-        clueMatches={gameState.clueMatches}
-        hints={gameState.hints}
-        clueColors={gameState.clueIndexes.map((clue) =>
-          clue.map((index) => gameState.colors[index]),
-        )}
-        clueLetters={gameState.clueIndexes.map((clue) =>
-          clue.map((index) => gameState.letters[index]),
-        )}
+        gameId={gameState.seed}
+        clues={gameState.clues}
         dispatchGameState={dispatchGameState}
-        collectedSwatchIndexes={stats.collectedSwatchIndexes}
-      ></Clues>
-      <CurrentWord
-        letters={gameState.playedIndexes.map(
-          (index) => gameState.letters[index],
-        )}
-        colors={gameState.playedIndexes.map((index) => gameState.colors[index])}
-      ></CurrentWord>
-      {gameState.lastInvalidWord ? (
+        collectedColors={stats.collectedColors}
+      />
+      <CurrentWord playedSquares={gameState.playedSquares} />
+      {gameState.lastInvalidWord != null ? (
         <div id="wordResult" className="fadeOut">
           Unknown word
         </div>
-      ) : (
-        <></>
-      )}
+      ) : null}
       {isGameOver ? (
         <GameOver
-          hints={gameState.hints}
-          clueIndexes={gameState.clueIndexes}
-          colors={gameState.colors}
-          newPaletteIndexes={gameState.newPaletteIndexes}
+          clues={gameState.clues}
+          newPaletteColors={gameState.newPaletteColors}
           swatchAnimationDestinationPosition={
             swatchAnimationDestinationPosition
           }
@@ -135,13 +121,13 @@ export default function Lexlet({
         />
       ) : (
         <Board
-          letters={gameState.letters}
-          colors={gameState.colors}
-          playedIndexes={gameState.playedIndexes}
-          gameOver={gameState.clueMatches.every((i) => i)}
+          gameId={gameState.seed}
+          board={gameState.board}
+          playedIndexes={gameState.playedSquares.map(({index}) => index)}
+          gameOver={gameOverQ(gameState.clues)}
           dispatchGameState={dispatchGameState}
-          collectedSwatchIndexes={stats.collectedSwatchIndexes}
-        ></Board>
+          collectedColors={stats.collectedColors}
+        />
       )}
     </div>
   );

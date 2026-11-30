@@ -9,24 +9,42 @@ import "@skedwards88/shared-components/src/styles/MoreGames.css";
 import "@skedwards88/shared-components/src/styles/Install.css";
 import "./styles/LargeScreen.css";
 import {MetadataContextProvider} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
+import {tryClearStateAndReload} from "@skedwards88/shared-components/src/logic/tryClearStateAndReload";
+import {SAVED_DAILY_STATE_KEY, SAVED_STATE_KEY} from "./logic/gameInit";
 
-if (process.env.NODE_ENV !== "development" && "serviceWorker" in navigator) {
+if (process.env["NODE_ENV"] !== "development" && "serviceWorker" in navigator) {
   const path = "/service-worker.js";
   const scope = "";
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register(path, {scope: scope})
+      .register(path, {scope})
       .then((registration) => {
+        // eslint-disable-next-line no-console
         console.log("SW registered: ", registration);
       })
-      .catch((registrationError) => {
-        console.log("SW registration failed: ", registrationError);
+      .catch((registrationError: unknown) => {
+        console.warn("SW registration failed: ", registrationError);
       });
   });
 }
 
 const container = document.getElementById("root");
-const root = createRoot(container);
+
+if (!container) {
+  throw new Error("Root element #root not found");
+}
+
+const root = createRoot(container, {
+  onUncaughtError: (error) => {
+    tryClearStateAndReload({
+      error,
+      // intentionally omitted the saved stats key to avoid risk of erasing people's stats
+      savedStateKeys: [SAVED_STATE_KEY, SAVED_DAILY_STATE_KEY],
+      recoveredKey: "lexletRecovered",
+    });
+  },
+});
+
 root.render(
   <React.StrictMode>
     <MetadataContextProvider>

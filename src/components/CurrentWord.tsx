@@ -1,18 +1,16 @@
-import {type LetterQu} from "@skedwards88/word_logic/dist/Types";
-import type {Color} from "../logic/gameInit";
+import type {GameState} from "../logic/gameInit";
 
 export default function CurrentWord({
-  letters,
-  colors,
+  playedSquares,
 }: {
-  letters: LetterQu[];
-  colors: Color[];
+  playedSquares: GameState["playedSquares"];
 }): React.JSX.Element {
-  const blocks = letters.map((letter, index) => (
-    <div key={index} className={`guessBox ${colors[index]}`}>
+  const squares = playedSquares.map(({letter, color}, index) => (
+    // eslint-disable-next-line react/no-array-index-key -- should be ok since the elements are positional and never reordered
+    <div key={index} className={`guessBox ${color}`}>
       {letter.toUpperCase()}
     </div>
   ));
 
-  return <div id="currentWord">{blocks}</div>;
+  return <div id="currentWord">{squares}</div>;
 }

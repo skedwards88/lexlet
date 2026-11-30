@@ -1,28 +1,12 @@
+import {colorsIdenticalQ} from "./colorsIdenticalQ";
+import type {Color} from "./gameInit";
+
 export function getColorSimilarityScore(
-  pattern1: string,
-  pattern2: string,
+  colors1: Color[],
+  colors2: Color[],
 ): 1 | 0 {
   // If the patterns have the exact same number of each color, they have a non-zero similarity score
-
-  const numR1 = pattern1.match(/r/g)?.length || 0;
-  const numR2 = pattern2.match(/r/g)?.length || 0;
-  if (numR1 != numR2) {
-    return 0;
-  }
-
-  const numY1 = pattern1.match(/y/g)?.length || 0;
-  const numY2 = pattern2.match(/y/g)?.length || 0;
-  if (numY1 != numY2) {
-    return 0;
-  }
-
-  const numB1 = pattern1.match(/b/g)?.length || 0;
-  const numB2 = pattern2.match(/b/g)?.length || 0;
-  if (numB1 != numB2) {
-    return 0;
-  }
-
-  return 1;
+  return colorsIdenticalQ(colors1, colors2) ? 1 : 0;
 }
 
 export function getWordSimilarityScore(word1: string, word2: string): number {
@@ -30,8 +14,8 @@ export function getWordSimilarityScore(word1: string, word2: string): number {
   if (word1 === word2) return 1;
 
   // if the words are exactly the same if 's' is appended to either
-  if (word1 + "S" === word2) return 1;
-  if (word1 === word2 + "S") return 1;
+  if (`${word1}S` === word2) return 1;
+  if (word1 === `${word2}S`) return 1;
 
   // Calculate the fraction of the word that is the same starting at the first letter
   // e.g. COOK vs COOLING share the first 3 letters,
@@ -95,16 +79,14 @@ export function getWordSimilarityScore(word1: string, word2: string): number {
 }
 
 export function getMaxWordSimilarityScore(
-  wordList1: string[],
-  wordList2: string[],
+  wordList1: Set<string>,
+  wordList2: Set<string>,
 ): number {
   let maxSimilarityScore = 0;
-  for (let index1 = 0; index1 < wordList1.length; index1++) {
-    for (let index2 = 0; index2 < wordList2.length; index2++) {
-      const score = getWordSimilarityScore(
-        wordList1[index1],
-        wordList2[index2],
-      );
+
+  for (const word1 of wordList1) {
+    for (const word2 of wordList2) {
+      const score = getWordSimilarityScore(word1, word2);
       maxSimilarityScore = Math.max(maxSimilarityScore, score);
       if (maxSimilarityScore === 1) break;
     }

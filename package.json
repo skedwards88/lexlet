@@ -3,7 +3,7 @@
   "displayName": "Lexlet",
   "version": "2.0.96",
   "description": "",
-  "main": "index.js",
+  "main": "index.tsx",
   "scripts": {
     "test": "jest",
     "build": "webpack",

@@ -1,4 +1,5 @@
 import type {CSSPropertiesWithVars} from "../CSSPropertiesWithVars";
+import {colorsIdenticalQ} from "../logic/colorsIdenticalQ";
 import type {Stats} from "../logic/statsInit";
 import type {DisplayState} from "./App";
 import {calculateMixedColor} from "./Clues";
@@ -17,11 +18,11 @@ function Swatch({
       className="swatch colored"
       style={
         {
-          backgroundColor: `${color}`,
+          backgroundColor: color,
           "--i": pulseOrder,
         } as CSSPropertiesWithVars
       }
-    ></div>
+    />
   );
 }
 
@@ -47,39 +48,43 @@ export default function Stats({
   stats: Stats;
   setDisplay: React.Dispatch<React.SetStateAction<DisplayState>>;
 }): React.JSX.Element {
-  const maxPulseOrder = stats.collectedSwatchIndexes.length;
+  const numColorsCollected = stats.collectedColors.length;
 
-  const swatches = palette.map((colors, index) => {
-    const isColored = stats.collectedSwatchIndexes.includes(index);
+  const swatches = palette.map((colors) => {
+    const isColored = stats.collectedColors.some((collectedColor) =>
+      colorsIdenticalQ(collectedColor, colors),
+    );
 
     return isColored ? (
       <Swatch
         color={calculateMixedColor(colors)}
         // Doing pulseOrder like this to give the possibility of having multiple swatches pulse at the same time.
         // The animation is fast enough that the pause if that happens still looks cohesive.
-        pulseOrder={pickRandomIntBetween(1, maxPulseOrder)}
-        key={JSON.stringify(colors)}
-      ></Swatch>
+        pulseOrder={pickRandomIntBetween(1, numColorsCollected)}
+        key={String(colors)}
+      />
     ) : (
-      <div className="swatch empty" key={index}></div>
+      <div className="swatch empty" key={String(colors)} />
     );
   });
 
   return (
     <div className="App stats">
-      <p>{`Collected ${stats.collectedSwatchIndexes.length} of ${palette.length} colors`}</p>
+      <p>{`Collected ${String(numColorsCollected)} of ${String(palette.length)} colors`}</p>
       <div id="palette">{swatches}</div>
       <div id="numbers">
-        <StatsNumber number={stats.streak} text={"daily streak"}></StatsNumber>
+        <StatsNumber number={stats.streak} text="daily streak" />
 
-        <StatsNumber number={stats.maxStreak} text={"max streak"}></StatsNumber>
+        <StatsNumber number={stats.maxStreak} text="max streak" />
       </div>
 
-      <small>{`Stats are stored locally on your device/browser.`}</small>
+      <small>Stats are stored locally on your device/browser.</small>
       <button
         className="close"
         id="statsClose"
-        onClick={() => setDisplay("game")}
+        onClick={() => {
+          setDisplay("game");
+        }}
       >
         Return
       </button>

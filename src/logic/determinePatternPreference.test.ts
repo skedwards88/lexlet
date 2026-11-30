@@ -1,104 +1,124 @@
+import type {Pattern} from "./determinePatternPreference";
 import {determinePatternPreference} from "./determinePatternPreference";
 
 describe("determinePatternPreference", () => {
-  const patternData = {
+  const patternData: Record<string, Pattern> = {
     pattern1: {
       sumSimilarityScore: 0,
-      similarityScores: {},
-      indexes: [[1, 3, 5, 4]],
+      officialBoardIndexes: [1, 3, 5, 4],
+      allBoardIndexes: [[1, 3, 5, 4]],
       words: new Set(["BOOK"]),
+      colors: [],
     },
     pattern2: {
       sumSimilarityScore: 0,
-      similarityScores: {},
-      indexes: [
+      officialBoardIndexes: [1, 3, 5, 4],
+      allBoardIndexes: [
         [1, 3, 5, 4],
         [1, 3, 5, 2],
       ],
       words: new Set(["BOOK", "READ"]),
+      colors: [],
     },
     pattern3: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
-      indexes: [[1, 3, 5, 4]],
+      officialBoardIndexes: [1, 3, 5, 4],
+      allBoardIndexes: [[1, 3, 5, 4]],
       words: new Set(["BOOK"]),
+      colors: [],
     },
     pattern4: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
-      indexes: [
+      officialBoardIndexes: [1, 3, 5, 4],
+      allBoardIndexes: [
         [1, 3, 5, 4],
         [1, 3, 5, 8],
       ],
       words: new Set(["BOOK", "WORD"]),
+      colors: [],
     },
     pattern5: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
-      indexes: [
+      officialBoardIndexes: [1, 3, 5, 4, 7],
+      allBoardIndexes: [
         [1, 3, 5, 4, 7],
         [1, 3, 5, 4, 8],
       ],
       words: new Set(["WRITE", "LOGIC"]),
+      colors: [],
     },
     pattern6: {
       sumSimilarityScore: 3.5,
-      similarityScores: {},
-      indexes: [
+      officialBoardIndexes: [1, 3, 5, 4, 7],
+      allBoardIndexes: [
         [1, 3, 5, 4, 7],
         [1, 3, 5, 4, 8],
       ],
       words: new Set(["BOOKS", "LOGIC"]),
+      colors: [],
     },
   };
+
   test("different similarity score", () => {
-    expect(
-      determinePatternPreference("pattern1", "pattern3", patternData),
-    ).toBe(-1);
-    expect(
-      determinePatternPreference("pattern3", "pattern1", patternData),
-    ).toBe(1);
+    const patternA = patternData["pattern1"];
+    const patternB = patternData["pattern3"];
+
+    if (patternA === undefined || patternB === undefined) {
+      throw new Error("test fixture is missing element");
+    }
+
+    expect(determinePatternPreference(patternA, patternB)).toBe(-1);
+    expect(determinePatternPreference(patternB, patternA)).toBe(1);
   });
 
   test("same similarity score, different number solutions", () => {
-    expect(
-      determinePatternPreference("pattern1", "pattern2", patternData),
-    ).toBe(1);
-    expect(
-      determinePatternPreference("pattern2", "pattern1", patternData),
-    ).toBe(-1);
+    const patternA = patternData["pattern1"];
+    const patternB = patternData["pattern2"];
+
+    if (patternA === undefined || patternB === undefined) {
+      throw new Error("test fixture is missing element");
+    }
+
+    expect(determinePatternPreference(patternA, patternB)).toBe(1);
+    expect(determinePatternPreference(patternB, patternA)).toBe(-1);
   });
 
   test("same similarity score, same number solutions, different length", () => {
-    expect(
-      determinePatternPreference("pattern4", "pattern5", patternData),
-    ).toBe(-1);
-    expect(
-      determinePatternPreference("pattern5", "pattern4", patternData),
-    ).toBe(1);
+    const patternA = patternData["pattern4"];
+    const patternB = patternData["pattern5"];
+
+    if (patternA === undefined || patternB === undefined) {
+      throw new Error("test fixture is missing element");
+    }
+
+    expect(determinePatternPreference(patternA, patternB)).toBe(-1);
+    expect(determinePatternPreference(patternB, patternA)).toBe(1);
   });
 
   test("same similarity score, different number 's', same number solutions, same length", () => {
-    expect(
-      determinePatternPreference("pattern6", "pattern5", patternData),
-    ).toBe(1);
-    expect(
-      determinePatternPreference("pattern5", "pattern6", patternData),
-    ).toBe(-1);
+    const patternA = patternData["pattern6"];
+    const patternB = patternData["pattern5"];
+
+    if (patternA === undefined || patternB === undefined) {
+      throw new Error("test fixture is missing element");
+    }
+
+    expect(determinePatternPreference(patternA, patternB)).toBe(1);
+    expect(determinePatternPreference(patternB, patternA)).toBe(-1);
   });
 
   test("can be used to sort", () => {
-    const potentialPatterns = Object.keys(patternData);
+    const potentialPatterns = Object.values(patternData);
     potentialPatterns.sort((patternA, patternB) =>
-      determinePatternPreference(patternA, patternB, patternData),
+      determinePatternPreference(patternA, patternB),
     );
-    expect(potentialPatterns).toEqual([
-      "pattern2",
-      "pattern1",
-      "pattern4",
-      "pattern5",
-      "pattern3",
-      "pattern6",
+    expect(potentialPatterns).toStrictEqual([
+      patternData["pattern2"],
+      patternData["pattern1"],
+      patternData["pattern4"],
+      patternData["pattern5"],
+      patternData["pattern3"],
+      patternData["pattern6"],
     ]);
   });
 });

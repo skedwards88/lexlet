@@ -1,3 +1,2 @@
-export type CSSPropertiesWithVars = React.CSSProperties & {
-  [key: `--${string}`]: string | number;
-};
+export type CSSPropertiesWithVars = React.CSSProperties &
+  Record<`--${string}`, string | number>;

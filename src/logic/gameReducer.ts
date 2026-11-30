@@ -1,32 +1,34 @@
 import {isKnown} from "@skedwards88/word_logic";
 import {checkIfNeighbors} from "@skedwards88/word_logic";
 import {arraysMatchQ} from "@skedwards88/word_logic";
+import type {Color} from "./gameInit";
 import {gameInit, type GameState} from "./gameInit";
 import {trie} from "./trie";
-import {getNewPaletteIndexes} from "./getNewPaletteIndexes";
+import {getNewColorsFound} from "./getNewColorsFound";
+import {gameOverQ} from "./gameOverQ";
 
 export type ReducerPayload =
   | {
       action: "startWord";
-      letterIndex: number;
+      playedSquare: GameState["playedSquares"][number];
     }
   | {
       action: "addLetter";
-      letterIndex: number;
+      playedSquare: GameState["playedSquares"][number];
     }
   | {
       action: "removeLetter";
-      letterIndex: number;
+      playedSquare: GameState["playedSquares"][number];
     }
   | {
       action: "hint";
       clueIndex: number;
       boxIndex: number;
-      collectedSwatchIndexes: number[];
+      collectedColors: Color[][];
     }
   | {
       action: "endWord";
-      collectedSwatchIndexes: number[];
+      collectedColors: Color[][];
     }
   | {
       action: "newGame";
@@ -38,215 +40,236 @@ export function gameReducer(
   currentGameState: GameState,
   payload: ReducerPayload,
 ): GameState {
-  if (payload.action === "startWord") {
-    return {
-      ...currentGameState,
-      wordInProgress: true,
-      playedIndexes: [payload.letterIndex],
-      lastInvalidWord: null,
-    };
-  } else if (payload.action === "hint") {
-    const {clueIndex, boxIndex} = payload;
-
-    // If we already gave a hint for that location, return early
-    if (currentGameState.hints[clueIndex][boxIndex]) {
-      return currentGameState;
-    }
-
-    const newHints = structuredClone(currentGameState.hints);
-    newHints[clueIndex][boxIndex] = true;
-
-    // If all boxes in the clue have been hinted, that clue is fully solved
-    const clueFullyHinted = newHints[clueIndex].every(Boolean);
-
-    if (!clueFullyHinted) {
-      return {...currentGameState, hints: newHints};
-    }
-
-    const newClueMatches = structuredClone(currentGameState.clueMatches);
-    newClueMatches[clueIndex] = true;
-
-    const gameIsComplete = newClueMatches.every(Boolean);
-
-    if (!gameIsComplete) {
+  switch (payload.action) {
+    case "startWord": {
       return {
         ...currentGameState,
-        hints: newHints,
-        clueMatches: newClueMatches,
+        wordInProgress: true,
+        playedSquares: [payload.playedSquare],
+        lastInvalidWord: null,
       };
     }
+    case "hint": {
+      const {clueIndex, boxIndex} = payload;
 
-    const newPaletteIndexes = getNewPaletteIndexes({
-      previouslyCollectedIndexes: payload.collectedSwatchIndexes,
-      clueIndexes: currentGameState.clueIndexes,
-      boardColors: currentGameState.colors,
-    });
+      const newClues = structuredClone(currentGameState.clues);
 
-    return {
-      ...currentGameState,
-      hints: newHints,
-      clueMatches: newClueMatches,
-      newPaletteIndexes,
-    };
-  } else if (payload.action === "addLetter") {
-    if (!currentGameState.wordInProgress) {
-      return currentGameState;
-    }
-    // Don't add the letter if it isn't neighboring the current sequence
-    const isNeighboring = checkIfNeighbors({
-      indexA:
-        currentGameState.playedIndexes[
-          currentGameState.playedIndexes.length - 1
-        ],
-      indexB: payload.letterIndex,
-      numColumns: Math.sqrt(currentGameState.letters.length),
-      numRows: Math.sqrt(currentGameState.letters.length),
-    });
-    if (!isNeighboring) {
-      return currentGameState;
-    }
-
-    const newPlayedIndexes = [
-      ...currentGameState.playedIndexes,
-      payload.letterIndex,
-    ];
-
-    return {
-      ...currentGameState,
-      playedIndexes: newPlayedIndexes,
-    };
-  } else if (payload.action === "removeLetter") {
-    if (!currentGameState.wordInProgress) {
-      return currentGameState;
-    }
-    // Don't remove a letter if the player didn't go back to the letter before the last letter
-    let newPlayedIndexes = [...currentGameState.playedIndexes];
-    const lastIndexPlayed = newPlayedIndexes[newPlayedIndexes.length - 2];
-    if (lastIndexPlayed !== payload.letterIndex) {
-      return currentGameState;
-    }
-
-    newPlayedIndexes = currentGameState.playedIndexes.slice(
-      0,
-      newPlayedIndexes.length - 1,
-    );
-
-    return {
-      ...currentGameState,
-      playedIndexes: newPlayedIndexes,
-    };
-  } else if (payload.action === "endWord") {
-    // Since we end the word on board up or on app up (in case the user swipes off the board), we can end up calling this case twice.
-    // Return early if we no longer have a word in progress.
-    if (!currentGameState.playedIndexes.length) {
-      return currentGameState;
-    }
-
-    // there is a small chance that an update to the word list
-    // is pushed after a game is generated for a user
-    // so if the word matches one of the clue indexes, consider it valid
-    const matchesSolution = currentGameState.clueIndexes.some((indexes) =>
-      arraysMatchQ(indexes, currentGameState.playedIndexes),
-    );
-
-    // check if word is a real word
-    const word = currentGameState.playedIndexes
-      .map((index) => currentGameState.letters[index])
-      .join("")
-      .toUpperCase();
-    const {isWord} = isKnown(word, trie);
-    if (!isWord && !matchesSolution) {
-      return {
-        ...currentGameState,
-        playedIndexes: [],
-        wordInProgress: false,
-        // store the word in the state so we can log it in the analytics to see if the dictionary should be updated
-        lastInvalidWord: word.length > 3 ? word : null,
-      };
-    }
-
-    // check if the word matches a pattern
-    let foundPatternMatch = false;
-    const currentColors = currentGameState.playedIndexes.map(
-      (index) => currentGameState.colors[index],
-    );
-    const clueMatches = structuredClone(currentGameState.clueMatches);
-    const clueIndexes = structuredClone(currentGameState.clueIndexes);
-    for (
-      let clueIndex = 0;
-      clueIndex < currentGameState.clueIndexes.length;
-      clueIndex++
-    ) {
-      // go to the next iteration if we already have a match for the clue
-      if (clueMatches[clueIndex]) {
-        continue;
+      // This should never get hit but is required for TS
+      if (newClues[clueIndex]?.[boxIndex] === undefined) {
+        return currentGameState;
       }
-      const comparisonColors = currentGameState.clueIndexes[clueIndex].map(
-        (index) => currentGameState.colors[index],
+
+      // If the letter is already displayed, return early
+      if (newClues[clueIndex][boxIndex].displayedLetter !== "") {
+        return currentGameState;
+      }
+
+      newClues[clueIndex][boxIndex].hintUsed = true;
+      newClues[clueIndex][boxIndex].displayedLetter =
+        newClues[clueIndex][boxIndex].letter;
+
+      const gameIsComplete = gameOverQ(newClues);
+
+      if (!gameIsComplete) {
+        return {
+          ...currentGameState,
+          clues: newClues,
+        };
+      }
+
+      const newPaletteColors = getNewColorsFound({
+        previouslyCollectedColors: payload.collectedColors,
+        clues: currentGameState.clues,
+      });
+
+      return {
+        ...currentGameState,
+        clues: newClues,
+        newPaletteColors,
+      };
+    }
+    case "addLetter": {
+      if (!currentGameState.wordInProgress) {
+        return currentGameState;
+      }
+      // Don't add the letter if it isn't neighboring the current sequence
+      const previousIndex =
+        currentGameState.playedSquares[
+          currentGameState.playedSquares.length - 1
+        ]?.index;
+
+      // Shouldn't get hit but is required for TS
+      if (previousIndex === undefined) {
+        return currentGameState;
+      }
+
+      const isNeighboring = checkIfNeighbors({
+        indexA: previousIndex,
+        indexB: payload.playedSquare.index,
+        numColumns: Math.sqrt(currentGameState.board.length),
+        numRows: Math.sqrt(currentGameState.board.length),
+      });
+
+      if (!isNeighboring) {
+        return currentGameState;
+      }
+
+      const newPlayedSquares = [
+        ...currentGameState.playedSquares,
+        payload.playedSquare,
+      ];
+
+      return {
+        ...currentGameState,
+        playedSquares: newPlayedSquares,
+      };
+    }
+    case "removeLetter": {
+      if (!currentGameState.wordInProgress) {
+        return currentGameState;
+      }
+      // Don't remove a letter if the player didn't go back to the letter before the last letter
+      let newPlayedSquares = [...currentGameState.playedSquares];
+      const lastIndexPlayed =
+        newPlayedSquares[newPlayedSquares.length - 2]?.index;
+      if (lastIndexPlayed !== payload.playedSquare.index) {
+        return currentGameState;
+      }
+
+      newPlayedSquares = currentGameState.playedSquares.slice(
+        0,
+        newPlayedSquares.length - 1,
       );
-      if (arraysMatchQ(currentColors, comparisonColors)) {
-        // If we found a match, indicate that the match is found
-        // And also replace the clue letters with the found word
-        clueMatches[clueIndex] = true;
-        clueIndexes[clueIndex] = currentGameState.playedIndexes;
 
-        foundPatternMatch = true;
-
-        // there will only be one match, so exit early if we find one
-        break;
+      return {
+        ...currentGameState,
+        playedSquares: newPlayedSquares,
+      };
+    }
+    case "endWord": {
+      // Since we end the word on board up or on app up (in case the user swipes off the board), we can end up calling this case twice.
+      // Return early if we no longer have a word in progress.
+      if (!currentGameState.playedSquares.length) {
+        return currentGameState;
       }
-    }
 
-    // If didn't match a pattern, can return now
-    if (!foundPatternMatch) {
+      const word = currentGameState.playedSquares
+        .map(({letter}) => letter)
+        .join("")
+        .toUpperCase();
+
+      // there is a small chance that an update to the word list
+      // is pushed after a game is generated for a user
+      // so if the word matches one of the official solutions, consider it valid
+      const officialSolutions = currentGameState.clues.map((clue) =>
+        clue
+          .map(({letter}) => letter)
+          .join("")
+          .toUpperCase(),
+      );
+
+      const matchesSolution = officialSolutions.includes(word);
+
+      // check if word is a real word
+      const {isWord} = isKnown(word, trie);
+      if (!isWord && !matchesSolution) {
+        return {
+          ...currentGameState,
+          playedSquares: [],
+          wordInProgress: false,
+          // store the word in the state so we can log it in the analytics to see if the dictionary should be updated
+          lastInvalidWord: word.length > 3 ? word : null,
+        };
+      }
+
+      const newClues = structuredClone(currentGameState.clues);
+
+      // check if the word matches a pattern
+      let foundPatternMatch = false;
+      const currentColors = currentGameState.playedSquares.map(
+        ({color}) => color,
+      );
+      for (const clue of newClues) {
+        // go to the next iteration if we already have a match for the clue
+        if (clue.every(({displayedLetter}) => displayedLetter !== "")) {
+          continue;
+        }
+
+        const comparisonColors = clue.map(({color}) => color);
+
+        if (arraysMatchQ(currentColors, comparisonColors)) {
+          // If we found a match, indicate that the match is found
+          // And also replace the clue letters with the found word
+          clue.forEach((square, index) => {
+            const newLetter = currentGameState.playedSquares[index]?.letter;
+
+            // This shouldn't get hit but is required for TS
+            if (newLetter === undefined) {
+              throw new Error("clue and played are different lengths");
+            }
+
+            square.displayedLetter = newLetter;
+          });
+
+          foundPatternMatch = true;
+
+          // there will only be one match, so exit early if we find one
+          break;
+        }
+      }
+
+      // If didn't match a pattern, can return now
+      if (!foundPatternMatch) {
+        return {
+          ...currentGameState,
+          playedSquares: [],
+          wordInProgress: false,
+          lastInvalidWord: null,
+        };
+      }
+
+      const gameIsComplete = gameOverQ(newClues);
+
+      if (!gameIsComplete) {
+        return {
+          ...currentGameState,
+          playedSquares: [],
+          clues: newClues,
+          wordInProgress: false,
+          lastInvalidWord: null,
+        };
+      }
+
+      const newPaletteColors = getNewColorsFound({
+        previouslyCollectedColors: payload.collectedColors,
+        clues: newClues,
+      });
+
       return {
         ...currentGameState,
-        playedIndexes: [],
+        playedSquares: [],
+        clues: newClues,
         wordInProgress: false,
         lastInvalidWord: null,
+        newPaletteColors,
       };
     }
-
-    const gameIsComplete = clueMatches.every((i) => i);
-
-    if (!gameIsComplete) {
-      return {
-        ...currentGameState,
-        playedIndexes: [],
-        clueMatches,
-        clueIndexes,
-        wordInProgress: false,
-        lastInvalidWord: null,
-      };
+    case "newGame": {
+      return gameInit({
+        difficultyLevel:
+          payload.difficultyLevel ?? currentGameState.difficultyLevel,
+        isDaily: payload.isDaily ?? currentGameState.isDaily,
+        seed: undefined,
+        useSaved: false,
+      });
     }
 
-    const newIndexes = getNewPaletteIndexes({
-      previouslyCollectedIndexes: payload.collectedSwatchIndexes,
-      clueIndexes,
-      boardColors: currentGameState.colors,
-    });
-
-    return {
-      ...currentGameState,
-      playedIndexes: [],
-      clueMatches: clueMatches,
-      clueIndexes: clueIndexes,
-      wordInProgress: false,
-      lastInvalidWord: null,
-      newPaletteIndexes: newIndexes,
-    };
-  } else if (payload.action === "newGame") {
-    return gameInit({
-      difficultyLevel:
-        payload.difficultyLevel ?? currentGameState.difficultyLevel,
-      isDaily: payload.isDaily ?? currentGameState.isDaily,
-      seed: undefined,
-      useSaved: false,
-    });
-  } else {
-    console.log(
-      `unknown action: ${(payload as unknown as {action: string}).action}`,
-    );
-    return currentGameState;
+    default: {
+      const unknownAction: never = payload;
+      console.warn(
+        `unknown action: ${(unknownAction as {action: string}).action}`,
+      );
+      return currentGameState;
+    }
   }
 }

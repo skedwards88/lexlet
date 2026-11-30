@@ -23,31 +23,37 @@ function getLetters(
   gridSize: number,
   pseudoRandomGenerator: seedrandom.PRNG,
 ): LetterQu[] {
-  // Given the distribution of letters in the word list
-  // Choose n letters without substitution
-  const shuffledLetters = shuffleArray(letterPool, pseudoRandomGenerator);
-  const chosenLetters = shuffledLetters.slice(0, gridSize * gridSize);
+  while (true) {
+    // Given the distribution of letters in the word list
+    // Choose n letters without substitution
+    const shuffledLetters = shuffleArray(letterPool, pseudoRandomGenerator);
+    const chosenLetters = shuffledLetters.slice(0, gridSize * gridSize);
 
-  // If there is a "Qu" in the pool,
-  // replace the letter above or below (depending on
-  // the qu position) randomly with A/E/I/O
-  // This skews the letter distribution a bit but
-  // gives the Qu a better chance of being used
-  const qNeighbors: LetterQu[] = ["A", "E", "I", "O"];
-  const qIndex = chosenLetters.indexOf("Qu");
-  if (qIndex > -1) {
-    const replacementPosition =
-      qIndex < (gridSize * gridSize) / 2
-        ? qIndex + gridSize
-        : qIndex - gridSize;
-    const replacementLetter = pickRandomItemFromArray(
-      qNeighbors,
-      pseudoRandomGenerator,
-    );
-    chosenLetters[replacementPosition] = replacementLetter;
+    // If there is a "Qu" in the pool,
+    // replace the letter above or below (depending on
+    // the qu position) randomly with A/E/I/O
+    // This skews the letter distribution a bit but
+    // gives the Qu a better chance of being used
+    const qNeighbors: LetterQu[] = ["A", "E", "I", "O"];
+    const qIndex = chosenLetters.indexOf("Qu");
+    if (qIndex > -1) {
+      const replacementPosition =
+        qIndex < (gridSize * gridSize) / 2
+          ? qIndex + gridSize
+          : qIndex - gridSize;
+      const replacementLetter = pickRandomItemFromArray(
+        qNeighbors,
+        pseudoRandomGenerator,
+      );
+      chosenLetters[replacementPosition] = replacementLetter;
+    }
+
+    // Make sure there aren't more than 3 of a single letter
+    const letterTally = tallyItems(chosenLetters);
+    if (!Object.values(letterTally).some((i) => i > 3)) {
+      return chosenLetters;
+    }
   }
-
-  return chosenLetters;
 }
 
 function getColors(
@@ -107,18 +113,10 @@ export function getPlayableBoard({
   const pseudoRandomGenerator = seedrandom(seed);
 
   while (true) {
-    // Pick a random assortment of letters and colors
+    // Pick an assortment of letters
     const letters = getLetters(gridSize, pseudoRandomGenerator);
 
-    // If there are more than 3 of a single letter, restart
-    // (It would be more efficient to do this as we draw,
-    // but it's not a big loss to just check here.)
-    const letterTally = tallyItems(letters);
-    if (Object.values(letterTally).some((i) => i > 3)) {
-      continue;
-    }
-
-    // make sure that we have at least 4 of each color
+    // Pick a random assortment of colors
     const colors = getColors(gridSize, pseudoRandomGenerator);
 
     const board = letters.map((letter, index) => {

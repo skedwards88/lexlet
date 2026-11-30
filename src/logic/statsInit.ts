@@ -1,5 +1,5 @@
 import type {Color} from "./gameInit";
-import {savedStatsValidQ} from "./statsValidQ";
+import {migrateOldStats, savedStatsValidQ} from "./statsValidQ";
 import {updateStatStreaks} from "./updateStatStreaks";
 import {getFromStorage} from "@skedwards88/shared-components/src/logic/safeStorage";
 
@@ -17,7 +17,11 @@ export type Stats = {
 };
 
 export function statsInit(): Stats {
-  const savedStats = getFromStorage(SAVED_STATS_KEY, savedStatsValidQ);
+  const savedStats = getFromStorage(
+    SAVED_STATS_KEY,
+    savedStatsValidQ,
+    migrateOldStats,
+  );
 
   if (savedStats) {
     // If stats are saved, use them

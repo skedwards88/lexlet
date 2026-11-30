@@ -1,6 +1,6 @@
 import type {Stats} from "./statsInit";
 import {statsInit} from "./statsInit";
-import {savedStatsValidQ} from "./statsValidQ";
+import {migrateOldStats, savedStatsValidQ} from "./statsValidQ";
 
 describe("savedStatsValidQ", () => {
   const validStats = statsInit();
@@ -87,5 +87,84 @@ describe("savedStatsValidQ", () => {
     ["maxStreak", 4],
   ])("non-initial valid values are valid: %s - %j", (key, value) => {
     expect(savedStatsValidQ({...validStats, [key]: value})).toBe(true);
+  });
+});
+
+describe("migrateOldStats", () => {
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  test.each([{}, null, undefined, 1, "test", true, [], (): void => {}])(
+    "non-object or empty object input is just returned: %p",
+    (input) => {
+      expect(migrateOldStats(input)).toStrictEqual(input);
+    },
+  );
+
+  test("object with collectedColors is just returned", () => {
+    const input = statsInit();
+    expect(migrateOldStats(input)).toStrictEqual(input);
+  });
+
+  test("object without collectedSwatchIndexes is just returned", () => {
+    const input = {test: "123"};
+    expect(migrateOldStats(input)).toStrictEqual(input);
+  });
+
+  test("collectedSwatchIndexes are converted, other fields are left untouched", () => {
+    const input = {
+      otherField: "123",
+      andAnother: 456,
+      collectedSwatchIndexes: [1, 2, 3],
+    };
+
+    expect(migrateOldStats(input)).toStrictEqual({
+      ...input,
+      collectedColors: [
+        ["yellow", "red", "red"],
+        ["yellow", "yellow", "red", "red", "red"],
+        ["yellow", "yellow", "yellow", "red", "red", "red", "red"],
+      ],
+    });
+  });
+
+  test("collectedSwatchIndexes out of range ignores out of range indexes", () => {
+    const input = {
+      otherField: "123",
+      andAnother: 456,
+      collectedSwatchIndexes: [1, 2, 3, 1000],
+    };
+
+    expect(migrateOldStats(input)).toStrictEqual({
+      ...input,
+      collectedColors: [
+        ["yellow", "red", "red"],
+        ["yellow", "yellow", "red", "red", "red"],
+        ["yellow", "yellow", "yellow", "red", "red", "red", "red"],
+      ],
+    });
+  });
+
+  test.each(["12", 12, ["12"]])(
+    "collectedSwatchIndexes other than list of indexes is ignored %s",
+    (value) => {
+      const input = {
+        otherField: "123",
+        andAnother: 456,
+        collectedSwatchIndexes: value,
+      };
+      expect(migrateOldStats(input)).toStrictEqual(input);
+    },
+  );
+
+  test("empty collectedSwatchIndexes is fine", () => {
+    const input = {
+      otherField: "123",
+      andAnother: 456,
+      collectedSwatchIndexes: [],
+    };
+
+    expect(migrateOldStats(input)).toStrictEqual({
+      ...input,
+      collectedColors: [],
+    });
   });
 });

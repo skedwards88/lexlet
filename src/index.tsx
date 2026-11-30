@@ -11,7 +11,6 @@ import "./styles/LargeScreen.css";
 import {MetadataContextProvider} from "@skedwards88/shared-components/src/components/MetadataContextProvider";
 import {tryClearStateAndReload} from "@skedwards88/shared-components/src/logic/tryClearStateAndReload";
 import {SAVED_DAILY_STATE_KEY, SAVED_STATE_KEY} from "./logic/gameInit";
-import {SAVED_STATS_KEY} from "./logic/statsInit";
 
 if (process.env["NODE_ENV"] !== "development" && "serviceWorker" in navigator) {
   const path = "/service-worker.js";
@@ -39,7 +38,8 @@ const root = createRoot(container, {
   onUncaughtError: (error) => {
     tryClearStateAndReload({
       error,
-      savedStateKeys: [SAVED_STATE_KEY, SAVED_DAILY_STATE_KEY, SAVED_STATS_KEY],
+      // intentionally omitted the saved stats key to avoid risk of erasing people's stats
+      savedStateKeys: [SAVED_STATE_KEY, SAVED_DAILY_STATE_KEY],
       recoveredKey: "lexletRecovered",
     });
   },
